@@ -6,7 +6,7 @@ local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 
 local ADMINS = {"ama649236", "DRVDEVSky"}
-local EXECUTOR_NAME = ...
+local EXECUTOR_NAME = "ama649236"
 
 local SCREAMER_SOUND_ID = "rbxassetid://129556228296689"
 local SCREAMER_VOLUME = 0.9
@@ -16,21 +16,16 @@ local SCREAMER_SOUND_DURATION = 3.5
 local activeScreamers = {}
 local WHITE = Color3.fromRGB(255, 255, 255)
 
--- НОВАЯ СИНЕ-ФИОЛЕТОВАЯ ПАЛИТРА
 local C = {
     background = Color3.fromRGB(17, 20, 43),
     panel1 = Color3.fromRGB(75, 43, 145),
     panel2 = Color3.fromRGB(30, 95, 175),
-
     card1 = Color3.fromRGB(57, 43, 112),
     card2 = Color3.fromRGB(31, 83, 145),
-
-    purple = Color3.fromRGB(177, 115, 255),
-    blue = Color3.fromRGB(75, 170, 255),
-
+    purple = Color3.fromRGB(195, 145, 255),
+    blue = Color3.fromRGB(110, 185, 255),
     button1 = Color3.fromRGB(135, 80, 225),
     button2 = Color3.fromRGB(48, 125, 225),
-
     red = Color3.fromRGB(135, 80, 225)
 }
 
@@ -124,11 +119,13 @@ local function createMenu(player)
         end)
     end
 
+    -- КНОПКА: ГРАДИЕНТ НА ФОНЕ, ТЕКСТ ОТДЕЛЬНО
+
     local function makeButton(parent, text, size, pos, callback, color)
         local b = Instance.new("TextButton")
         b.Size = size
         b.Position = pos
-        b.BackgroundColor3 = C.button1
+        b.BackgroundTransparency = 1
         b.BorderSizePixel = 0
         b.Text = text
         b.TextColor3 = WHITE
@@ -137,18 +134,31 @@ local function createMenu(player)
         b.TextStrokeTransparency = 1
         b.Font = Enum.Font.GothamBold
         b.AutoButtonColor = false
+        b.ClipsDescendants = true
         b.Parent = parent
 
         corner(b, 9)
-        addGradient(b, C.button1, C.button2, 0)
-        stroke(b, C.blue, 1.3)
-        hover(b)
 
+        local background = Instance.new("Frame")
+        background.Name = "GradientBackground"
+        background.Size = UDim2.fromScale(1, 1)
+        background.Position = UDim2.fromScale(0, 0)
+        background.BackgroundColor3 = C.button1
+        background.BorderSizePixel = 0
+        background.ZIndex = b.ZIndex - 1
+        background.Parent = b
+
+        corner(background, 9)
+        addGradient(background, C.button1, C.button2, 0)
+        stroke(background, C.blue, 1.3)
+
+        hover(b)
         b.MouseButton1Click:Connect(callback)
+
         return b
     end
 
-    -- КНОПКА A: ОСТАВЛЕНА КАК БЫЛА
+    -- КНОПКА ОТКРЫТИЯ A: НЕ ИЗМЕНЕНА
 
     local toggle = Instance.new("TextButton")
     toggle.Size = UDim2.fromOffset(54, 54)
@@ -217,7 +227,6 @@ local function createMenu(player)
     sidebar.Size = UDim2.new(0, 155, 1, -20)
     sidebar.Position = UDim2.fromOffset(10, 10)
     sidebar.BackgroundColor3 = C.panel1
-    sidebar.BackgroundTransparency = 0
     sidebar.BorderSizePixel = 0
     sidebar.Parent = panel
 
@@ -247,6 +256,7 @@ local function createMenu(player)
     sidebarLine.BorderSizePixel = 0
     sidebarLine.BackgroundColor3 = C.blue
     sidebarLine.Parent = sidebar
+
     surfaceGradient(sidebarLine, C.purple, C.blue, 0)
 
     -- ПРАВАЯ ОБЛАСТЬ
@@ -314,7 +324,7 @@ local function createMenu(player)
         end
     end
 
-    -- КНОПКИ НАВИГАЦИИ
+    -- НАВИГАЦИЯ
 
     local navButtons = {}
 
@@ -322,8 +332,7 @@ local function createMenu(player)
         local b = Instance.new("TextButton")
         b.Size = UDim2.new(1, -12, 0, 42)
         b.Position = UDim2.fromOffset(6, y)
-        b.BackgroundColor3 = C.button1
-        b.BackgroundTransparency = 0.25
+        b.BackgroundTransparency = 1
         b.BorderSizePixel = 0
         b.Text = icon .. "   " .. text
         b.TextColor3 = WHITE
@@ -335,8 +344,19 @@ local function createMenu(player)
         b.Parent = sidebar
 
         corner(b, 9)
-        addGradient(b, C.button1, C.button2, 0)
-        stroke(b, C.blue, 1)
+
+        local background = Instance.new("Frame")
+        background.Name = "GradientBackground"
+        background.Size = UDim2.fromScale(1, 1)
+        background.BackgroundColor3 = C.button1
+        background.BackgroundTransparency = 0
+        background.BorderSizePixel = 0
+        background.ZIndex = b.ZIndex - 1
+        background.Parent = b
+
+        corner(background, 9)
+        addGradient(background, C.button1, C.button2, 0)
+        stroke(background, C.blue, 1)
 
         local scale = Instance.new("UIScale")
         scale.Parent = b
@@ -353,7 +373,10 @@ local function createMenu(player)
             showPage(pageName)
 
             for name, button in pairs(navButtons) do
-                button.BackgroundTransparency = name == pageName and 0 or 0.25
+                local bg = button:FindFirstChild("GradientBackground")
+                if bg then
+                    bg.BackgroundTransparency = name == pageName and 0 or 0.25
+                end
             end
         end)
 
@@ -365,8 +388,6 @@ local function createMenu(player)
     navButton("Игрок", "♟", 140, "PLAYER")
     navButton("Сервер", "◆", 190, "SERVER")
     navButton("Предметы", "▤", 240, "ITEMS")
-
-    navButtons.MAIN.BackgroundTransparency = 0
 
     label(
         sidebar,
@@ -935,7 +956,7 @@ local function createMenu(player)
             head.Parent = bg
             corner(head, 100)
 
-            -- ОРИГИНАЛЬНЫЙ ГРАДИЕНТ ЛИЦА СОХРАНЁН
+            -- ГРАДИЕНТ ЛИЦА ОСТАВЛЕН БЕЗ ИЗМЕНЕНИЙ
             surfaceGradient(
                 head,
                 Color3.fromRGB(125, 91, 150),
