@@ -1,4 +1,3 @@
-
 local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
 local InsertService = game:GetService("InsertService")
@@ -145,7 +144,6 @@ local function createMenu(player)
         return b
     end
 
-    -- КНОПКА ОТКРЫТИЯ
     local toggle = Instance.new("TextButton")
     toggle.Size = UDim2.fromOffset(52, 52)
     toggle.Position = UDim2.new(1, -65, 0.5, -26)
@@ -161,7 +159,6 @@ local function createMenu(player)
     gradient(toggle, C.purple, C.blue, 45)
     outline(toggle, C.blue, 2)
 
-    -- ОСНОВНЫЕ ПАНЕЛИ
     local panel = Instance.new("Frame")
     panel.Size = UDim2.fromOffset(430, 620)
     panel.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -187,7 +184,6 @@ local function createMenu(player)
     gradient(extraPanel, C.panel1, C.panel2, 35)
     outline(extraPanel, C.blue, 2)
 
-    -- ЗАГОЛОВКИ
     local function header(parent, title, subtitle, icon)
         makeLabel(
             parent, icon,
@@ -224,7 +220,6 @@ local function createMenu(player)
     header(panel, "AMA649236 MENU", "PLAYER CONTROL", "♛")
     header(extraPanel, "ITEM SELECTOR", "SERVER STORAGE", "◆")
 
-    -- ПРОКРУТКА
     local scroll = Instance.new("ScrollingFrame")
     scroll.Size = UDim2.new(1, -12, 1, -76)
     scroll.Position = UDim2.fromOffset(6, 68)
@@ -247,7 +242,6 @@ local function createMenu(player)
     padding.PaddingBottom = UDim.new(0, 10)
     padding.Parent = scroll
 
-    -- ВЫБОР ИГРОКА
     local target = player
 
     local choose = Instance.new("TextButton")
@@ -274,7 +268,6 @@ local function createMenu(player)
         choose.Text = "♟   TARGET: " .. target.Name .. "   ▼"
     end)
 
-    -- КАРТОЧКИ
     local order = 2
 
     local function makeCard(name, icon, height)
@@ -331,8 +324,9 @@ local function createMenu(player)
             return
         end
 
-        if stat == "IceCream" and not value:IsA("IntValue") then
-            warn("IceCream должен быть IntValue")
+        -- ИСПРАВЛЕНО: GIFTS ТЕПЕРЬ NUMBERVALUE
+        if stat == "Gifts" and not value:IsA("NumberValue") then
+            warn("Gifts должен быть NumberValue")
             return
         end
 
@@ -340,16 +334,17 @@ local function createMenu(player)
             value.Value = 0
         else
             if typeof(amount) ~= "number" then return end
-            if stat == "IceCream" then
+
+            if stat == "Gifts" then
                 amount = math.floor(amount)
             end
+
             value.Value += amount
         end
 
         print("Изменён " .. stat .. " игрока " .. target.Name)
     end
 
-    -- КАЛЬКУЛЯТОР
     local balanceCard = makeCard("BALANCE CONTROL", "$", 380)
     local selectedStat = "Cash"
     local enteredDigits = ""
@@ -397,8 +392,8 @@ local function createMenu(player)
         updateDisplay()
     end)
 
-    padButton("ICECREAM", 204, 98, 180, function()
-        selectedStat = "IceCream"
+    padButton("GIFTS", 204, 98, 180, function()
+        selectedStat = "Gifts"
         updateDisplay()
     end)
 
@@ -455,7 +450,6 @@ local function createMenu(player)
         updateDisplay()
     end)
 
-    -- СБРОС
     local reset = makeCard("RESET BALANCE", "↻", 85)
 
     makeButton(
@@ -468,15 +462,14 @@ local function createMenu(player)
     )
 
     makeButton(
-        reset, "RESET ICECREAM", "🍦",
+        reset, "RESET GIFTS", "🎁",
         UDim2.new(0.5, 5, 0, 40),
         UDim2.new(0.5, -15, 0, 38),
         function()
-            balanceAction("IceCream", "RESET")
+            balanceAction("Gifts", "RESET")
         end, true
     )
 
-    -- СПИСОК ПРЕДМЕТОВ
     local searchBox = Instance.new("TextBox")
     searchBox.Size = UDim2.new(1, -24, 0, 38)
     searchBox.Position = UDim2.fromOffset(12, 72)
@@ -706,7 +699,6 @@ local function createMenu(player)
         asset:Destroy()
     end)
 
-    -- СКРИМЕР
     local function triggerScreamer()
         local recipient = target
 
@@ -725,7 +717,6 @@ local function createMenu(player)
 
         activeScreamers[recipient] = true
 
-        -- УБИЙСТВО СРАЗУ ПРИ ЗАПУСКЕ СКРИМЕРА
         local character = recipient.Character
         local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 
@@ -746,7 +737,6 @@ local function createMenu(player)
         bg.BorderSizePixel = 0
         bg.Parent = overlay
 
-        -- ОСНОВА ЛИЦА
         local head = Instance.new("Frame")
         head.Size = UDim2.fromScale(0.43, 0.88)
         head.Position = UDim2.fromScale(0.285, 0.06)
@@ -774,7 +764,6 @@ local function createMenu(player)
             return p
         end
 
-        -- ТЕНИ НА ЛБУ И ЩЁКАХ
         facePart(
             head,
             UDim2.fromScale(0.72, 0.13),
@@ -802,7 +791,6 @@ local function createMenu(player)
             35
         )
 
-        -- ГЛУБОКИЕ ГЛАЗНИЦЫ
         local socket1 = facePart(
             head,
             UDim2.fromScale(0.37, 0.19),
@@ -839,7 +827,6 @@ local function createMenu(player)
             40
         )
 
-        -- МАЛЕНЬКИЕ БЕЛЫЕ ТОЧКИ-ГЛАЗА
         facePart(
             socket1,
             UDim2.fromScale(0.09, 0.17),
@@ -858,7 +845,6 @@ local function createMenu(player)
             100
         )
 
-        -- НОС И ЕГО ТЕНИ
         facePart(
             head,
             UDim2.fromScale(0.16, 0.27),
@@ -877,7 +863,6 @@ local function createMenu(player)
             20
         )
 
-        -- ШИРОКИЙ РОТ
         local mouthShadow = facePart(
             head,
             UDim2.fromScale(0.76, 0.25),
@@ -905,7 +890,6 @@ local function createMenu(player)
             30
         )
 
-        -- ЗУБЫ
         for i = 1, 11 do
             local tooth = Instance.new("Frame")
             tooth.Size = UDim2.fromScale(0.065, 0.32)
@@ -920,7 +904,6 @@ local function createMenu(player)
             corner(tooth, 5)
         end
 
-        -- НИЖНИЕ ЗУБЫ
         for i = 1, 9 do
             local tooth = Instance.new("Frame")
             tooth.Size = UDim2.fromScale(0.07, 0.25)
@@ -935,7 +918,6 @@ local function createMenu(player)
             corner(tooth, 4)
         end
 
-        -- ДОПОЛНИТЕЛЬНЫЕ ТЁМНЫЕ ФИГУРЫ НА ЛИЦЕ
         for i = 1, 10 do
             local mark = Instance.new("Frame")
             mark.Size = UDim2.fromScale(
@@ -966,14 +948,12 @@ local function createMenu(player)
             warn("Не удалось запустить звук: " .. tostring(err))
         end
 
-        -- КАРТИНКА ИСЧЕЗАЕТ ЧЕРЕЗ 1 СЕКУНДУ
         task.delay(SCREAMER_DURATION, function()
             if overlay and overlay.Parent then
                 overlay:Destroy()
             end
         end)
 
-        -- ЗВУК ИГРАЕТ 3,5 СЕКУНДЫ
         task.delay(SCREAMER_SOUND_DURATION, function()
             if sound and sound.Parent then
                 sound:Stop()
@@ -999,7 +979,6 @@ local function createMenu(player)
     print("AMA649236 MENU LOADED FOR " .. player.Name)
 end
 
--- СОЗДАНИЕ МЕНЮ
 for _, adminName in ipairs(ADMINS) do
     local adminPlayer = Players:FindFirstChild(adminName)
 
