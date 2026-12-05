@@ -159,6 +159,7 @@ local function createMenu(player)
         b.Parent = parent
 
         corner(b, 9)
+	stroke(b, C.purple, 1.5)
         
 
         hover(b)
