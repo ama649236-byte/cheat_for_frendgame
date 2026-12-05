@@ -661,7 +661,15 @@ local function createMenu(player)
         print("Найдено Tool: " .. #foundTools)
     end
 
-    searchBox:GetPropertyChangedSignal("Text"):Connect(renderFilteredTools)
+    searchBox.Changed:Connect(function(property)
+    if property == "Text" then
+        renderFilteredTools()
+    end
+end)
+
+searchBox.FocusLost:Connect(function()
+    renderFilteredTools()
+end)
 
     makeItemActionButton("GIVE SELECTED ITEM", "🎁", 413, function()
         if not selectedTool then
