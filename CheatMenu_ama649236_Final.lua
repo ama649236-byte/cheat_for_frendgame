@@ -15,17 +15,22 @@ local SCREAMER_SOUND_DURATION = 3.5
 local activeScreamers = {}
 local WHITE = Color3.fromRGB(245, 244, 255)
 
+-- ЦВЕТОВАЯ ПАЛИТРА
+
 local C = {
-    background = Color3.fromRGB(24, 23, 39),
-    panel1 = Color3.fromRGB(43, 38, 61),
-    panel2 = Color3.fromRGB(42, 52, 72),
-    card1 = Color3.fromRGB(38, 35, 54),
-    card2 = Color3.fromRGB(39, 49, 65),
-    purple = Color3.fromRGB(151, 137, 183),
-    blue = Color3.fromRGB(125, 158, 185),
-    button1 = Color3.fromRGB(79, 67, 105),
-    button2 = Color3.fromRGB(65, 87, 111),
-    red = Color3.fromRGB(91, 67, 91)
+    background = Color3.fromRGB(17, 22, 41),
+    panel1 = Color3.fromRGB(35, 43, 76),
+    panel2 = Color3.fromRGB(48, 57, 91),
+    card1 = Color3.fromRGB(39, 47, 76),
+    card2 = Color3.fromRGB(48, 59, 96),
+
+    blue = Color3.fromRGB(84, 143, 224),
+    purple = Color3.fromRGB(149, 96, 206),
+    pink = Color3.fromRGB(192, 90, 157),
+
+    button1 = Color3.fromRGB(67, 91, 157),
+    button2 = Color3.fromRGB(105, 75, 163),
+    red = Color3.fromRGB(151, 59, 91)
 }
 
 local function createMenu(player)
@@ -64,17 +69,38 @@ local function createMenu(player)
         local s = Instance.new("UIStroke")
         s.Color = color or C.blue
         s.Thickness = thickness or 1
-        s.Transparency = 0.35
+        s.Transparency = 0.12
         s.Parent = obj
         return s
     end
 
+    -- ГРАДИЕНТЫ
+
     local function addGradient(obj, first, second, rotation)
-        return nil
+        local oldGradient = obj:FindFirstChildOfClass("UIGradient")
+        if oldGradient then
+            oldGradient:Destroy()
+        end
+
+        local gradient = Instance.new("UIGradient")
+        gradient.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, first or C.blue),
+            ColorSequenceKeypoint.new(0.52, second or C.purple),
+            ColorSequenceKeypoint.new(1, C.pink)
+        })
+        gradient.Rotation = rotation or 0
+        gradient.Parent = obj
+
+        return gradient
     end
 
     local function surfaceGradient(obj, first, second, rotation)
-        return nil
+        return addGradient(
+            obj,
+            first or C.panel1,
+            second or C.purple,
+            rotation or 25
+        )
     end
 
     local function label(parent, text, size, pos, fontSize, alignment)
@@ -135,7 +161,14 @@ local function createMenu(player)
         b.Parent = parent
 
         corner(b, 9)
-        stroke(b, C.blue, 1)
+
+        if color == C.red then
+            addGradient(b, C.red, C.purple, 0)
+            stroke(b, C.pink, 1.2)
+        else
+            addGradient(b, C.blue, C.purple, 0)
+            stroke(b, C.blue, 1.2)
+        end
 
         hover(b)
         b.MouseButton1Click:Connect(callback)
@@ -158,7 +191,8 @@ local function createMenu(player)
     toggle.Parent = gui
 
     corner(toggle, 27)
-    stroke(toggle, C.blue, 1.5)
+    addGradient(toggle, C.blue, C.purple, 45)
+    stroke(toggle, C.pink, 1.5)
     hover(toggle)
 
     -- ОСНОВНАЯ ПАНЕЛЬ
@@ -174,6 +208,7 @@ local function createMenu(player)
 
     corner(panel, 18)
     stroke(panel, C.blue, 1.5)
+    surfaceGradient(panel, C.background, C.panel1, 25)
 
     local panelScale = Instance.new("UIScale")
     panelScale.Parent = panel
@@ -215,6 +250,7 @@ local function createMenu(player)
 
     corner(sidebar, 13)
     stroke(sidebar, C.purple, 1)
+    surfaceGradient(sidebar, C.panel1, C.panel2, 90)
 
     label(
         sidebar,
@@ -238,6 +274,8 @@ local function createMenu(player)
     sidebarLine.BorderSizePixel = 0
     sidebarLine.BackgroundColor3 = C.blue
     sidebarLine.Parent = sidebar
+
+    addGradient(sidebarLine, C.blue, C.pink, 0)
 
     -- ПРАВАЯ ОБЛАСТЬ
 
@@ -400,6 +438,7 @@ local function createMenu(player)
 
         corner(card, 11)
         stroke(card, C.blue, 1)
+        surfaceGradient(card, C.card1, C.card2, 0)
 
         label(
             card,
@@ -487,7 +526,8 @@ local function createMenu(player)
     display.Parent = mainPage
 
     corner(display, 8)
-    stroke(display, C.blue, 1)
+    stroke(display, C.blue, 1.2)
+    surfaceGradient(display, C.card1, C.panel2, 0)
 
     local statLabel = label(
         mainPage,
@@ -647,6 +687,7 @@ local function createMenu(player)
 
     corner(itemList, 9)
     stroke(itemList, C.blue, 1)
+    surfaceGradient(itemList, C.background, C.panel1, 0)
 
     local itemLayout = Instance.new("UIListLayout")
     itemLayout.Padding = UDim.new(0, 5)
@@ -760,6 +801,7 @@ local function createMenu(player)
                 header.Parent = itemList
 
                 corner(header, 6)
+                addGradient(header, C.blue, C.purple, 0)
 
                 renderedCount += 1
 
