@@ -14,7 +14,6 @@ local SCREAMER_DURATION = 1
 local SCREAMER_SOUND_DURATION = 3.5
 
 local activeScreamers = {}
-
 local WHITE = Color3.fromRGB(255, 255, 255)
 
 local C = {
@@ -203,7 +202,7 @@ local function createMenu(player)
         end
     end
 
-    -- Левая панель навигации
+    -- Боковая панель
 
     local sidebar = Instance.new("Frame")
     sidebar.Size = UDim2.new(0, 155, 1, -20)
@@ -262,7 +261,6 @@ local function createMenu(player)
     )
 
     local pages = {}
-    local activePage = nil
 
     local function createPage(name)
         local page = Instance.new("ScrollingFrame")
@@ -298,8 +296,6 @@ local function createMenu(player)
     local itemsPage = createPage("ITEMS")
 
     local function showPage(name)
-        activePage = name
-
         for pageName, page in pairs(pages) do
             page.Visible = pageName == name
         end
@@ -355,6 +351,7 @@ local function createMenu(player)
 
     local target = player
     local targetButton
+    local updatePlayerInfo
 
     targetButton = makeButton(
         mainPage,
@@ -369,9 +366,13 @@ local function createMenu(player)
             target = list[index % #list + 1]
 
             targetButton.Text = "♟  TARGET: " .. target.Name .. "  ▼"
-            updatePlayerInfo()
+
+            if updatePlayerInfo then
+                updatePlayerInfo()
+            end
         end
     )
+    targetButton.LayoutOrder = 1
 
     -- Информационные карточки
 
@@ -411,9 +412,7 @@ local function createMenu(player)
     local playerInfo = infoCard(playerPage, "♟  PLAYER INFORMATION")
     local serverInfo = infoCard(serverPage, "◆  SERVER INFORMATION")
 
-    local function updatePlayerInfo()
-        if not playerInfo then return end
-
+    updatePlayerInfo = function()
         if not target or target.Parent ~= Players then
             playerInfo.Text = "Игрок не найден"
             return
@@ -457,7 +456,7 @@ local function createMenu(player)
             "\nТип сервера: " .. (RunService:IsStudio() and "Studio" or "Live")
     end
 
-    -- Управление балансом
+    -- КАЛЬКУЛЯТОР ВАЛЮТЫ
 
     local selectedStat = "Cash"
     local enteredDigits = ""
@@ -470,13 +469,24 @@ local function createMenu(player)
     display.TextSize = 21
     display.TextStrokeTransparency = 1
     display.Font = Enum.Font.GothamBold
+    display.LayoutOrder = 2
     display.Parent = mainPage
 
     corner(display, 8)
     stroke(display, C.blue, 1)
 
+    local statLabel = label(
+        mainPage,
+        "ВЫБРАНО: CASH",
+        UDim2.new(1, -5, 0, 22),
+        UDim2.new(),
+        11
+    )
+    statLabel.LayoutOrder = 3
+
     local function updateDisplay()
         display.Text = enteredDigits == "" and "0" or enteredDigits
+        statLabel.Text = "ВЫБРАНО: " .. string.upper(selectedStat)
     end
 
     local function balanceAction(stat, amount)
@@ -488,8 +498,9 @@ local function createMenu(player)
         local stats = target:FindFirstChild("leaderstats")
         local value = stats and stats:FindFirstChild(stat)
 
-        if not value or not value:IsA("NumberValue") then
-            warn(stat .. " должен быть NumberValue")
+        if not value
+            or not (value:IsA("NumberValue") or value:IsA("IntValue")) then
+            warn(stat .. " должен быть NumberValue или IntValue")
             return
         end
 
@@ -506,8 +517,8 @@ local function createMenu(player)
         updatePlayerInfo()
     end
 
-    local function mainButton(text, callback, color)
-        return makeButton(
+    local function mainButton(text, order, callback, color)
+        local button = makeButton(
             mainPage,
             text,
             UDim2.new(1, -5, 0, 38),
@@ -515,19 +526,27 @@ local function createMenu(player)
             callback,
             color
         )
+
+        button.LayoutOrder = order
+        return button
     end
 
-    mainButton("CASH", function()
+    mainButton("CASH", 4, function()
         selectedStat = "Cash"
+        updateDisplay()
     end)
 
-    mainButton("GIFTS", function()
+    mainButton("GIFTS", 5, function()
         selectedStat = "Gifts"
+        updateDisplay()
     end)
+
+    -- Цифровая клавиатура
 
     local keypad = Instance.new("Frame")
     keypad.Size = UDim2.new(1, -5, 0, 165)
     keypad.BackgroundTransparency = 1
+    keypad.LayoutOrder = 6
     keypad.Parent = mainPage
 
     local keys = {
@@ -545,11 +564,12 @@ local function createMenu(player)
         makeButton(
             keypad,
             key,
-            UDim2.fromOffset(col * 145, row * 42),
             UDim2.fromOffset(135, 36),
+            UDim2.fromOffset(col * 145, row * 42),
             function()
                 if key == "⌫" then
                     enteredDigits = enteredDigits:sub(1, -2)
+
                 elseif key == "." then
                     if selectedStat == "Cash"
                         and not enteredDigits:find("%.") then
@@ -557,8 +577,11 @@ local function createMenu(player)
                         enteredDigits = enteredDigits == ""
                             and "0." or enteredDigits .. "."
                     end
+
                 else
-                    enteredDigits ..= key
+                    if #enteredDigits < 12 then
+                        enteredDigits ..= key
+                    end
                 end
 
                 updateDisplay()
@@ -566,7 +589,7 @@ local function createMenu(player)
         )
     end
 
-    mainButton("＋ ADD " .. selectedStat, function()
+    mainButton("＋ ADD " .. selectedStat, 7, function()
         local amount = tonumber(enteredDigits)
 
         if not amount or amount < 0
@@ -577,38 +600,25 @@ local function createMenu(player)
         end
 
         balanceAction(selectedStat, amount)
+
         enteredDigits = ""
         updateDisplay()
     end)
 
-    mainButton("CLEAR INPUT", function()
+    mainButton("CLEAR INPUT", 8, function()
         enteredDigits = ""
         updateDisplay()
     end)
 
-    mainButton("RESET CASH", function()
+    mainButton("RESET CASH", 9, function()
         balanceAction("Cash", "RESET")
     end, C.red)
 
-    mainButton("RESET GIFTS", function()
+    mainButton("RESET GIFTS", 10, function()
         balanceAction("Gifts", "RESET")
     end, C.red)
 
-    -- Предметы
-
-    local searchBox = Instance.new("TextBox")
-    searchBox.Size = UDim2.new(1, -5, 0, 38)
-    searchBox.BackgroundColor3 = C.card1
-    searchBox.PlaceholderText = "Поиск предметов..."
-    searchBox.PlaceholderColor3 = WHITE
-    searchBox.Text = ""
-    searchBox.TextColor3 = WHITE
-    searchBox.TextSize = 13
-    searchBox.TextStrokeTransparency = 1
-    searchBox.Font = Enum.Font.Gotham
-    searchBox.ClearTextOnFocus = false
-    searchBox.Parent = itemsPage
-    corner(searchBox, 8)
+    -- ПРЕДМЕТЫ: БЕЗ ПОИСКА
 
     local itemList = Instance.new("ScrollingFrame")
     itemList.Size = UDim2.new(1, -5, 0, 290)
@@ -618,6 +628,7 @@ local function createMenu(player)
     itemList.ScrollBarImageColor3 = C.blue
     itemList.AutomaticCanvasSize = Enum.AutomaticSize.Y
     itemList.CanvasSize = UDim2.new()
+    itemList.LayoutOrder = 1
     itemList.Parent = itemsPage
     corner(itemList, 9)
 
@@ -630,6 +641,7 @@ local function createMenu(player)
     itemPadding.PaddingTop = UDim.new(0, 6)
     itemPadding.PaddingLeft = UDim.new(0, 6)
     itemPadding.PaddingRight = UDim.new(0, 6)
+    itemPadding.PaddingBottom = UDim.new(0, 6)
     itemPadding.Parent = itemList
 
     local selectedTool
@@ -642,6 +654,7 @@ local function createMenu(player)
         UDim2.new(),
         12
     )
+    selectedLabel.LayoutOrder = 2
 
     local function giveTool(source)
         if not target or target.Parent ~= Players then
@@ -671,7 +684,7 @@ local function createMenu(player)
         end
     end
 
-    -- Полный путь папок, включая вложенные папки
+    -- Путь папок, включая вложенные
 
     local function getFolderPath(tool)
         local folders = {}
@@ -692,26 +705,24 @@ local function createMenu(player)
     local function renderTools()
         clearItemList()
 
-        local query = searchBox.Text:lower()
         local folderNames = {}
-        local renderedCount = 0
 
-        for name in pairs(folderGroups) do
-            table.insert(folderNames, name)
+        for folderName in pairs(folderGroups) do
+            table.insert(folderNames, folderName)
         end
 
         table.sort(folderNames, function(a, b)
             return a:lower() < b:lower()
         end)
 
+        local order = 0
+        local renderedCount = 0
+
         for _, folderName in ipairs(folderNames) do
             local matching = {}
 
             for _, tool in ipairs(folderGroups[folderName]) do
-                if tool.Parent
-                    and tool:IsDescendantOf(ServerStorage)
-                    and tool.Name:lower():find(query, 1, true) then
-
+                if tool.Parent and tool:IsDescendantOf(ServerStorage) then
                     table.insert(matching, tool)
                 end
             end
@@ -721,6 +732,8 @@ local function createMenu(player)
             end)
 
             if #matching > 0 then
+                order += 1
+
                 local header = Instance.new("TextLabel")
                 header.Size = UDim2.new(1, -4, 0, 28)
                 header.BackgroundColor3 = C.panel2
@@ -729,12 +742,15 @@ local function createMenu(player)
                 header.TextSize = 11
                 header.TextStrokeTransparency = 1
                 header.Font = Enum.Font.GothamBold
+                header.LayoutOrder = order
                 header.Parent = itemList
                 corner(header, 6)
 
                 renderedCount += 1
 
                 for _, tool in ipairs(matching) do
+                    order += 1
+
                     local capturedTool = tool
 
                     local button = makeButton(
@@ -749,7 +765,9 @@ local function createMenu(player)
                         end
                     )
 
+                    button.LayoutOrder = order
                     button.TextXAlignment = Enum.TextXAlignment.Left
+
                     renderedCount += 1
                 end
             end
@@ -763,11 +781,10 @@ local function createMenu(player)
             empty.TextColor3 = WHITE
             empty.TextStrokeTransparency = 1
             empty.Font = Enum.Font.GothamBold
+            empty.LayoutOrder = 1
             empty.Parent = itemList
         end
     end
-
-    -- Сканирование всех папок без удаления предметов с одинаковыми именами
 
     local function scanTools()
         folderGroups = {}
@@ -784,6 +801,9 @@ local function createMenu(player)
             return a:GetFullName():lower() < b:GetFullName():lower()
         end)
 
+        -- Не удаляем одинаковые названия:
+        -- каждый предмет остаётся в своей папке.
+
         for _, tool in ipairs(allTools) do
             local folderName = getFolderPath(tool)
 
@@ -797,8 +817,6 @@ local function createMenu(player)
         renderTools()
     end
 
-    searchBox:GetPropertyChangedSignal("Text"):Connect(renderTools)
-
     makeButton(
         itemsPage,
         "GIVE SELECTED ITEM",
@@ -811,7 +829,7 @@ local function createMenu(player)
                 warn("Сначала выбери предмет")
             end
         end
-    )
+    ).LayoutOrder = 3
 
     makeButton(
         itemsPage,
@@ -819,7 +837,7 @@ local function createMenu(player)
         UDim2.new(1, -5, 0, 40),
         UDim2.new(),
         scanTools
-    )
+    ).LayoutOrder = 4
 
     makeButton(
         itemsPage,
@@ -846,9 +864,9 @@ local function createMenu(player)
 
             asset:Destroy()
         end
-    )
+    ).LayoutOrder = 5
 
-    -- SCREAMER: нарисованное лицо со звуком
+    -- SCREAMER: нарисованное лицо
 
     makeButton(
         itemsPage,
@@ -859,10 +877,11 @@ local function createMenu(player)
             if not target or target.Parent ~= Players then return end
             if activeScreamers[target] then return end
 
-            local recipientGui = target:FindFirstChildOfClass("PlayerGui")
+            local screamTarget = target
+            local recipientGui = screamTarget:FindFirstChildOfClass("PlayerGui")
             if not recipientGui then return end
 
-            activeScreamers[target] = true
+            activeScreamers[screamTarget] = true
 
             local overlay = Instance.new("ScreenGui")
             overlay.Name = "AmaScreamerEffect"
@@ -873,163 +892,207 @@ local function createMenu(player)
 
             local bg = Instance.new("Frame")
             bg.Size = UDim2.fromScale(1, 1)
-            bg.BackgroundColor3 = Color3.fromRGB(12, 7, 22)
+            bg.BackgroundColor3 = Color3.fromRGB(3, 2, 8)
             bg.BorderSizePixel = 0
             bg.Parent = overlay
 
-            -- Большое лицо
+            local head = Instance.new("Frame")
+            head.Size = UDim2.fromScale(0.43, 0.88)
+            head.Position = UDim2.fromScale(0.285, 0.06)
+            head.Rotation = -3
+            head.BackgroundColor3 = Color3.fromRGB(80, 68, 91)
+            head.BorderSizePixel = 0
+            head.Parent = bg
+            corner(head, 100)
+            addGradient(
+                head,
+                Color3.fromRGB(105, 91, 119),
+                Color3.fromRGB(24, 18, 34),
+                90
+            )
 
-            local face = Instance.new("Frame")
-            face.Name = "ScaryFace"
-            face.Size = UDim2.fromOffset(390, 390)
-            face.AnchorPoint = Vector2.new(0.5, 0.5)
-            face.Position = UDim2.fromScale(0.5, 0.5)
-            face.BackgroundColor3 = Color3.fromRGB(242, 235, 220)
-            face.BorderSizePixel = 0
-            face.Parent = bg
-            corner(face, 195)
-            stroke(face, Color3.fromRGB(35, 15, 25), 7)
-
-            -- Вспомогательная функция для деталей лица
-
-            local function facePart(parent, name, size, pos, color, radius, rotation)
-                local part = Instance.new("Frame")
-                part.Name = name
-                part.Size = size
-                part.Position = pos
-                part.BackgroundColor3 = color
-                part.BorderSizePixel = 0
-                part.Rotation = rotation or 0
-                part.Parent = parent
-
-                if radius then
-                    corner(part, radius)
-                end
-
-                return part
+            local function facePart(parent, size, pos, color, rotation, radius)
+                local p = Instance.new("Frame")
+                p.Size = size
+                p.Position = pos
+                p.Rotation = rotation or 0
+                p.BackgroundColor3 = color
+                p.BorderSizePixel = 0
+                p.Parent = parent
+                corner(p, radius or 10)
+                return p
             end
 
-            -- Брови
+            -- Бровь
 
             facePart(
-                face,
-                "LeftEyebrow",
-                UDim2.fromOffset(105, 19),
-                UDim2.fromOffset(48, 91),
-                Color3.fromRGB(25, 10, 18),
-                8,
-                -12
+                head,
+                UDim2.fromScale(0.72, 0.13),
+                UDim2.fromScale(0.14, 0.08),
+                Color3.fromRGB(39, 29, 49),
+                -4,
+                40
+            )
+
+            -- Щёки и виски
+
+            facePart(
+                head,
+                UDim2.fromScale(0.27, 0.23),
+                UDim2.fromScale(0.02, 0.43),
+                Color3.fromRGB(42, 30, 53),
+                12,
+                35
             )
 
             facePart(
-                face,
-                "RightEyebrow",
-                UDim2.fromOffset(105, 19),
-                UDim2.fromOffset(235, 91),
-                Color3.fromRGB(25, 10, 18),
-                8,
-                12
+                head,
+                UDim2.fromScale(0.27, 0.23),
+                UDim2.fromScale(0.71, 0.43),
+                Color3.fromRGB(35, 25, 48),
+                -12,
+                35
             )
 
             -- Глазницы
 
+            local socket1 = facePart(
+                head,
+                UDim2.fromScale(0.37, 0.19),
+                UDim2.fromScale(0.07, 0.24),
+                Color3.fromRGB(12, 7, 19),
+                -10,
+                45
+            )
+
+            local socket2 = facePart(
+                head,
+                UDim2.fromScale(0.37, 0.19),
+                UDim2.fromScale(0.56, 0.24),
+                Color3.fromRGB(9, 5, 16),
+                10,
+                45
+            )
+
             facePart(
-                face,
-                "LeftEye",
-                UDim2.fromOffset(105, 83),
-                UDim2.fromOffset(48, 116),
-                Color3.fromRGB(12, 5, 12),
+                socket1,
+                UDim2.fromScale(0.84, 0.68),
+                UDim2.fromScale(0.08, 0.16),
+                Color3.fromRGB(3, 2, 8),
+                0,
                 40
             )
 
             facePart(
-                face,
-                "RightEye",
-                UDim2.fromOffset(105, 83),
-                UDim2.fromOffset(237, 116),
-                Color3.fromRGB(12, 5, 12),
+                socket2,
+                UDim2.fromScale(0.84, 0.68),
+                UDim2.fromScale(0.08, 0.16),
+                Color3.fromRGB(3, 2, 8),
+                0,
                 40
             )
 
-            -- Красные зрачки
+            -- Светлые зрачки
 
             facePart(
-                face,
-                "LeftPupil",
-                UDim2.fromOffset(27, 38),
-                UDim2.fromOffset(87, 137),
-                Color3.fromRGB(220, 25, 45),
-                15
+                socket1,
+                UDim2.fromScale(0.09, 0.17),
+                UDim2.fromScale(0.47, 0.39),
+                WHITE,
+                0,
+                100
             )
 
             facePart(
-                face,
-                "RightPupil",
-                UDim2.fromOffset(27, 38),
-                UDim2.fromOffset(255, 137),
-                Color3.fromRGB(220, 25, 45),
-                15
+                socket2,
+                UDim2.fromScale(0.09, 0.17),
+                UDim2.fromScale(0.47, 0.39),
+                WHITE,
+                0,
+                100
             )
 
             -- Нос
 
             facePart(
-                face,
-                "Nose",
-                UDim2.fromOffset(38, 38),
-                UDim2.fromOffset(176, 203),
-                Color3.fromRGB(55, 20, 30),
-                5,
-                45
+                head,
+                UDim2.fromScale(0.16, 0.27),
+                UDim2.fromScale(0.42, 0.39),
+                Color3.fromRGB(35, 25, 45),
+                3,
+                20
             )
 
-            -- Рот
+            -- Рот и его внутренняя часть
+
+            local mouthShadow = facePart(
+                head,
+                UDim2.fromScale(0.76, 0.25),
+                UDim2.fromScale(0.12, 0.66),
+                Color3.fromRGB(25, 5, 17),
+                2,
+                35
+            )
 
             local mouth = facePart(
-                face,
-                "Mouth",
-                UDim2.fromOffset(190, 105),
-                UDim2.fromOffset(100, 255),
-                Color3.fromRGB(20, 3, 12),
-                45
+                mouthShadow,
+                UDim2.fromScale(0.91, 0.76),
+                UDim2.fromScale(0.045, 0.12),
+                Color3.fromRGB(3, 1, 6),
+                0,
+                35
+            )
+
+            facePart(
+                mouth,
+                UDim2.fromScale(0.84, 0.55),
+                UDim2.fromScale(0.08, 0.35),
+                Color3.fromRGB(24, 3, 14),
+                0,
+                30
             )
 
             -- Верхние зубы
 
-            for i = 0, 5 do
+            for i = 1, 11 do
                 facePart(
                     mouth,
-                    "UpperTooth",
-                    UDim2.fromOffset(23, 28),
-                    UDim2.fromOffset(14 + i * 28, 0),
-                    Color3.fromRGB(255, 255, 235),
-                    4
+                    UDim2.fromScale(0.065, 0.32),
+                    UDim2.fromScale(0.015 + (i - 1) * 0.092, 0.02),
+                    Color3.fromRGB(225, 220, 230),
+                    i % 2 == 0 and 7 or -6,
+                    5
                 )
             end
 
             -- Нижние зубы
 
-            for i = 0, 4 do
+            for i = 1, 9 do
                 facePart(
                     mouth,
-                    "LowerTooth",
-                    UDim2.fromOffset(22, 23),
-                    UDim2.fromOffset(29 + i * 29, 78),
-                    Color3.fromRGB(255, 255, 235),
+                    UDim2.fromScale(0.07, 0.25),
+                    UDim2.fromScale(0.07 + (i - 1) * 0.105, 0.73),
+                    Color3.fromRGB(190, 182, 199),
+                    i % 2 == 0 and -5 or 5,
                     4
                 )
             end
 
-            -- Красная часть внутри рта
+            -- Отметины на лице
 
-            facePart(
-                mouth,
-                "Tongue",
-                UDim2.fromOffset(65, 20),
-                UDim2.fromOffset(63, 54),
-                Color3.fromRGB(170, 20, 55),
-                10
-            )
+            for i = 1, 10 do
+                facePart(
+                    head,
+                    UDim2.fromScale(0.018, 0.07 + (i % 3) * 0.025),
+                    UDim2.fromScale(
+                        0.06 + (i * 0.091) % 0.86,
+                        0.08 + (i * 0.13) % 0.77
+                    ),
+                    Color3.fromRGB(24, 15, 34),
+                    i * 19,
+                    3
+                )
+            end
 
             -- Звук
 
@@ -1051,21 +1114,27 @@ local function createMenu(player)
                     sound:Destroy()
                 end
 
-                activeScreamers[target] = nil
+                activeScreamers[screamTarget] = nil
             end)
         end,
         C.red
-    )
+    ).LayoutOrder = 6
+
+    -- Если выбранный игрок выходит
 
     Players.PlayerRemoving:Connect(function(leaving)
         if leaving == target then
             target = player
+            targetButton.Text = "♟  TARGET: " .. target.Name .. "  ▼"
+            updatePlayerInfo()
+        end
 
-            if targetButton then
-                targetButton.Text = "♟  TARGET: " .. target.Name .. "  ▼"
-            end
+        if activeScreamers[leaving] then
+            activeScreamers[leaving] = nil
         end
     end)
+
+    -- Обновление информации
 
     task.spawn(function()
         while gui.Parent do
@@ -1077,6 +1146,7 @@ local function createMenu(player)
 
     scanTools()
     showPage("MAIN")
+    updateDisplay()
 
     toggle.MouseButton1Click:Connect(function()
         setMenuVisible(not menuOpen)
