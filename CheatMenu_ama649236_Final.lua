@@ -151,7 +151,8 @@ local function createMenu(player)
         b.TextColor3 = WHITE
         b.TextSize = 12
         b.TextWrapped = true
-        b.TextStrokeTransparency = 1
+        b.TextStrokeTransparency = 0
+	TextStrokeColor3 = C.purple
         b.Font = Enum.Font.GothamBold
         b.AutoButtonColor = false
         b.ClipsDescendants = true
