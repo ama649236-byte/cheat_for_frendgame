@@ -15,8 +15,6 @@ local SCREAMER_SOUND_DURATION = 3.5
 local activeScreamers = {}
 local WHITE = Color3.fromRGB(245, 244, 255)
 
--- ЦВЕТОВАЯ ПАЛИТРА
-
 local C = {
     background = Color3.fromRGB(8, 13, 32),
     panel1 = Color3.fromRGB(10, 20, 55),
@@ -74,8 +72,6 @@ local function createMenu(player)
         s.Parent = obj
         return s
     end
-
-    -- ГРАДИЕНТЫ ТОЛЬКО ДЛЯ ФОНА МЕНЮ И ЛЕВОЙ ПАНЕЛИ
 
     local function addGradient(obj)
         local oldGradient = obj:FindFirstChildOfClass("UIGradient")
@@ -138,8 +134,6 @@ local function createMenu(player)
         end)
     end
 
-    -- СОЗДАНИЕ ФУНКЦИОНАЛЬНЫХ КНОПОК
-
     local function makeButton(parent, text, size, pos, callback, color)
         local b = Instance.new("TextButton")
         b.Size = size
@@ -152,7 +146,7 @@ local function createMenu(player)
         b.TextSize = 12
         b.TextWrapped = true
         b.TextStrokeTransparency = 0
-	TextStrokeColor3 = C.purple
+        b.TextStrokeColor3 = C.purple
         b.Font = Enum.Font.GothamBold
         b.AutoButtonColor = false
         b.ClipsDescendants = true
@@ -160,8 +154,7 @@ local function createMenu(player)
         b.Parent = parent
 
         corner(b, 9)
-	stroke(b, C.purple, 1.5)
-        
+        stroke(b, C.purple, 1.5)
 
         hover(b)
         b.MouseButton1Click:Connect(callback)
@@ -332,7 +325,7 @@ local function createMenu(player)
         end
     end
 
-    -- НАВИГАЦИЯ БЕЗ ФОНА
+    -- НАВИГАЦИЯ
 
     local navButtons = {}
 
@@ -353,7 +346,7 @@ local function createMenu(player)
         b.Parent = sidebar
 
         corner(b, 9)
-	stroke(b, C.purple, 1.5)
+        stroke(b, C.purple, 1.5)
 
         local scale = Instance.new("UIScale")
         scale.Parent = b
@@ -383,25 +376,17 @@ local function createMenu(player)
     navButton("Сервер", "◆", 190, "SERVER")
     navButton("Предметы", "▤", 240, "ITEMS")
 
-    label(
-        sidebar,
-        "AMA MENU  •  v2",
-        UDim2.new(1, -15, 0, 25),
-        UDim2.fromOffset(10, 550),
-        9
-    )
-
-    -- ВЫБОР ИГРОКА
+    -- ВЫБОР ИГРОКА В ЛЕВОЙ ПАНЕЛИ
 
     local target = player
     local targetButton
     local updatePlayerInfo
 
     targetButton = makeButton(
-        mainPage,
+        sidebar,
         "♟  TARGET: " .. target.Name .. "  ▼",
-        UDim2.new(1, -5, 0, 42),
-        UDim2.new(),
+        UDim2.new(1, -12, 0, 42),
+        UDim2.fromOffset(6, 490),
         function()
             local list = Players:GetPlayers()
             if #list == 0 then return end
@@ -416,7 +401,14 @@ local function createMenu(player)
             end
         end
     )
-    targetButton.LayoutOrder = 1
+
+    label(
+        sidebar,
+        "AMA MENU  •  v2",
+        UDim2.new(1, -15, 0, 25),
+        UDim2.fromOffset(10, 550),
+        9
+    )
 
     -- ИНФОРМАЦИОННЫЕ КАРТОЧКИ
 
