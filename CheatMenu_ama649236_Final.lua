@@ -18,19 +18,20 @@ local WHITE = Color3.fromRGB(245, 244, 255)
 -- ЦВЕТОВАЯ ПАЛИТРА
 
 local C = {
-    background = Color3.fromRGB(17, 15, 35),
-    panel1 = Color3.fromRGB(35, 25, 65),
-    panel2 = Color3.fromRGB(65, 38, 100),
-    card1 = Color3.fromRGB(39, 32, 70),
-    card2 = Color3.fromRGB(58, 42, 91),
+    background = Color3.fromRGB(8, 13, 32),
+    panel1 = Color3.fromRGB(15, 29, 65),
+    panel2 = Color3.fromRGB(91, 35, 185),
 
-    blue = Color3.fromRGB(115, 135, 255),
-    purple = Color3.fromRGB(175, 75, 255),
-    pink = Color3.fromRGB(255, 95, 190),
+    card1 = Color3.fromRGB(25, 35, 70),
+    card2 = Color3.fromRGB(31, 44, 88),
 
-    button1 = Color3.fromRGB(76, 57, 130),
-    button2 = Color3.fromRGB(105, 55, 175),
-    red = Color3.fromRGB(151, 59, 91)
+    blue = Color3.fromRGB(36, 123, 255),
+    purple = Color3.fromRGB(135, 59, 255),
+    lightBlue = Color3.fromRGB(85, 199, 255),
+
+    button1 = Color3.fromRGB(43, 76, 185),
+    button2 = Color3.fromRGB(92, 48, 190),
+    red = Color3.fromRGB(190, 35, 65)
 }
 
 local function createMenu(player)
@@ -67,14 +68,14 @@ local function createMenu(player)
 
     local function stroke(obj, color, thickness)
         local s = Instance.new("UIStroke")
-        s.Color = color or C.pink
-        s.Thickness = thickness or 1
-        s.Transparency = 0.02
+        s.Color = color or C.purple
+        s.Thickness = thickness or 1.3
+        s.Transparency = 0
         s.Parent = obj
         return s
     end
 
-    -- ГРАДИЕНТЫ
+    -- ГРАДИЕНТЫ ТОЛЬКО ДЛЯ ФОНА МЕНЮ И ЛЕВОЙ ПАНЕЛИ
 
     local function addGradient(obj, first, second, rotation)
         local oldGradient = obj:FindFirstChildOfClass("UIGradient")
@@ -84,9 +85,8 @@ local function createMenu(player)
 
         local gradient = Instance.new("UIGradient")
         gradient.Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0, first or C.blue),
-            ColorSequenceKeypoint.new(0.52, second or C.purple),
-            ColorSequenceKeypoint.new(1, C.pink)
+            ColorSequenceKeypoint.new(0, first or C.panel1),
+            ColorSequenceKeypoint.new(1, second or C.purple)
         })
         gradient.Rotation = rotation or 0
         gradient.Parent = obj
@@ -140,7 +140,7 @@ local function createMenu(player)
         end)
     end
 
-    -- ФУНКЦИОНАЛЬНЫЕ КНОПКИ БЕЗ ГРАДИЕНТА
+    -- СОЗДАНИЕ ФУНКЦИОНАЛЬНЫХ КНОПОК
 
     local function makeButton(parent, text, size, pos, callback, color)
         local b = Instance.new("TextButton")
@@ -161,7 +161,7 @@ local function createMenu(player)
         b.Parent = parent
 
         corner(b, 9)
-        stroke(b, C.pink, 1.6)
+        stroke(b, C.purple, 1.3)
 
         hover(b)
         b.MouseButton1Click:Connect(callback)
@@ -174,9 +174,7 @@ local function createMenu(player)
     local toggle = Instance.new("TextButton")
     toggle.Size = UDim2.fromOffset(54, 54)
     toggle.Position = UDim2.new(1, -70, 0.5, -27)
-    toggle.BackgroundColor3 = C.button2
-    toggle.BackgroundTransparency = 0
-    toggle.BorderSizePixel = 0
+    toggle.BackgroundColor3 = C.button1
     toggle.Text = "A"
     toggle.TextColor3 = WHITE
     toggle.TextSize = 29
@@ -186,7 +184,7 @@ local function createMenu(player)
     toggle.Parent = gui
 
     corner(toggle, 27)
-    stroke(toggle, C.pink, 2)
+    stroke(toggle, C.purple, 1.8)
     hover(toggle)
 
     -- ОСНОВНАЯ ПАНЕЛЬ
@@ -195,14 +193,14 @@ local function createMenu(player)
     panel.Size = UDim2.fromOffset(700, 620)
     panel.AnchorPoint = Vector2.new(0.5, 0.5)
     panel.Position = UDim2.fromScale(0.5, 0.5)
-    panel.BackgroundColor3 = C.panel1
+    panel.BackgroundColor3 = C.background
     panel.BorderSizePixel = 0
     panel.Visible = false
     panel.Parent = gui
 
     corner(panel, 18)
-    stroke(panel, C.pink, 2)
-    surfaceGradient(panel, C.panel1, C.panel2, 90)
+    stroke(panel, C.purple, 2)
+    surfaceGradient(panel, C.panel1, C.purple, 25)
 
     local panelScale = Instance.new("UIScale")
     panelScale.Parent = panel
@@ -243,8 +241,8 @@ local function createMenu(player)
     sidebar.Parent = panel
 
     corner(sidebar, 13)
-    stroke(sidebar, C.pink, 1.6)
-    surfaceGradient(sidebar, C.panel1, C.panel2, 90)
+    stroke(sidebar, C.purple, 1.8)
+    surfaceGradient(sidebar, C.panel1, C.purple, 25)
 
     label(
         sidebar,
@@ -266,10 +264,8 @@ local function createMenu(player)
     sidebarLine.Size = UDim2.new(1, -20, 0, 2)
     sidebarLine.Position = UDim2.fromOffset(10, 70)
     sidebarLine.BorderSizePixel = 0
-    sidebarLine.BackgroundColor3 = C.blue
+    sidebarLine.BackgroundColor3 = C.lightBlue
     sidebarLine.Parent = sidebar
-
-    addGradient(sidebarLine, C.blue, C.pink, 0)
 
     -- ПРАВАЯ ОБЛАСТЬ
 
@@ -305,7 +301,7 @@ local function createMenu(player)
         page.BackgroundTransparency = 1
         page.BorderSizePixel = 0
         page.ScrollBarThickness = 4
-        page.ScrollBarImageColor3 = C.pink
+        page.ScrollBarImageColor3 = C.blue
         page.AutomaticCanvasSize = Enum.AutomaticSize.Y
         page.CanvasSize = UDim2.new()
         page.Visible = false
@@ -373,7 +369,7 @@ local function createMenu(player)
             showPage(pageName)
 
             for name, button in pairs(navButtons) do
-                button.TextColor3 = name == pageName and C.pink or WHITE
+                button.TextColor3 = name == pageName and C.lightBlue or WHITE
             end
         end)
 
@@ -431,8 +427,7 @@ local function createMenu(player)
         card.Parent = parent
 
         corner(card, 11)
-        stroke(card, C.pink, 1.5)
-        surfaceGradient(card, C.card1, C.card2, 0)
+        stroke(card, C.purple, 1.4)
 
         label(
             card,
@@ -520,8 +515,7 @@ local function createMenu(player)
     display.Parent = mainPage
 
     corner(display, 8)
-    stroke(display, C.pink, 1.6)
-    surfaceGradient(display, C.card1, C.panel2, 0)
+    stroke(display, C.purple, 1.4)
 
     local statLabel = label(
         mainPage,
@@ -673,15 +667,14 @@ local function createMenu(player)
     itemList.BackgroundColor3 = C.background
     itemList.BorderSizePixel = 0
     itemList.ScrollBarThickness = 4
-    itemList.ScrollBarImageColor3 = C.pink
+    itemList.ScrollBarImageColor3 = C.blue
     itemList.AutomaticCanvasSize = Enum.AutomaticSize.Y
     itemList.CanvasSize = UDim2.new()
     itemList.LayoutOrder = 1
     itemList.Parent = itemsPage
 
     corner(itemList, 9)
-    stroke(itemList, C.pink, 1.5)
-    surfaceGradient(itemList, C.background, C.panel1, 0)
+    stroke(itemList, C.purple, 1.4)
 
     local itemLayout = Instance.new("UIListLayout")
     itemLayout.Padding = UDim.new(0, 5)
@@ -795,8 +788,7 @@ local function createMenu(player)
                 header.Parent = itemList
 
                 corner(header, 6)
-                stroke(header, C.pink, 1)
-                addGradient(header, C.blue, C.purple, 0)
+                stroke(header, C.purple, 1)
 
                 renderedCount += 1
 
