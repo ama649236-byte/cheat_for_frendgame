@@ -2,7 +2,8 @@ local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
 local InsertService = game:GetService("InsertService")
 
-local ADMINS = {"ama649236"}
+local ADMINS = {"ama649236", "DRVDEVSky"}
+local EXECUTOR_NAME = ...
 
 local SCREAMER_SOUND_ID = "rbxassetid://129556228296689"
 local SCREAMER_VOLUME = 0.9
@@ -979,23 +980,12 @@ local function createMenu(player)
     print("AMA649236 MENU LOADED FOR " .. player.Name)
 end
 
-for _, adminName in ipairs(ADMINS) do
-    local adminPlayer = Players:FindFirstChild(adminName)
+local executor = Players:FindFirstChild(EXECUTOR_NAME)
 
-    if adminPlayer then
-        task.spawn(createMenu, adminPlayer)
-    else
-        warn("Игрок не найден: " .. adminName)
-    end
+if executor and table.find(ADMINS, EXECUTOR_NAME) then
+    task.spawn(createMenu, executor)
+else
+    warn("Неверный ник или нет прав администратора")
 end
-
-Players.PlayerAdded:Connect(function(newPlayer)
-    for _, adminName in ipairs(ADMINS) do
-        if newPlayer.Name == adminName then
-            task.spawn(createMenu, newPlayer)
-            break
-        end
-    end
-end)
 
 print("AMA649236 ADMIN MENU LOADED!")
