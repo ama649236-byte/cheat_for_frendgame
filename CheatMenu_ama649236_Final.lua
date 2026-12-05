@@ -119,22 +119,22 @@ local function createMenu(player)
         local b = Instance.new("TextButton")
         b.Size = size
         b.Position = pos
-        b.BackgroundColor3 = color or C.button1
+        b.BackgroundColor3 = C.button1
         b.BorderSizePixel = 0
         b.Text = text
-        b.TextColor3 = WHITE
+        b.TextColor3 = Color3.fromRGB(255, 255, 255)
         b.TextSize = 12
         b.TextWrapped = true
         b.TextStrokeTransparency = 1
         b.Font = Enum.Font.GothamBold
         b.AutoButtonColor = false
         b.Parent = parent
-
+    
         corner(b, 9)
-        addGradient(b, color or C.button1, C.button2, 0)
+        addGradient(b, C.button1, C.button2, 0)
         stroke(b, C.blue, 1.3)
         hover(b)
-
+    
         b.MouseButton1Click:Connect(callback)
         return b
     end
