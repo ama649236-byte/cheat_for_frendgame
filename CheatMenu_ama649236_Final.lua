@@ -9,6 +9,10 @@ local ADMINS = {"ama649236", "DRVDEVSky"}
 local EXECUTOR_NAME = ...
 
 local SCREAMER_SOUND_ID = "rbxassetid://129556228296689"
+local SCREAMER_VOLUME = 0.9
+local SCREAMER_DURATION = 1
+local SCREAMER_SOUND_DURATION = 3.5
+
 local activeScreamers = {}
 
 local WHITE = Color3.fromRGB(255, 255, 255)
@@ -41,8 +45,11 @@ local function createMenu(player)
     local function tween(obj, duration, props, style)
         local t = TweenService:Create(
             obj,
-            TweenInfo.new(duration or 0.18, style or Enum.EasingStyle.Quad,
-                Enum.EasingDirection.Out),
+            TweenInfo.new(
+                duration or 0.18,
+                style or Enum.EasingStyle.Quad,
+                Enum.EasingDirection.Out
+            ),
             props
         )
         t:Play()
@@ -146,6 +153,7 @@ local function createMenu(player)
     toggle.Font = Enum.Font.GothamBold
     toggle.AutoButtonColor = false
     toggle.Parent = gui
+
     corner(toggle, 27)
     addGradient(toggle, C.purple, C.blue, 45)
     stroke(toggle, C.blue, 2)
@@ -161,6 +169,7 @@ local function createMenu(player)
     panel.BorderSizePixel = 0
     panel.Visible = false
     panel.Parent = gui
+
     corner(panel, 18)
     addGradient(panel, C.panel1, C.panel2, 35)
     stroke(panel, C.purple, 2)
@@ -290,6 +299,7 @@ local function createMenu(player)
 
     local function showPage(name)
         activePage = name
+
         for pageName, page in pairs(pages) do
             page.Visible = pageName == name
         end
@@ -344,8 +354,9 @@ local function createMenu(player)
     -- Выбор игрока
 
     local target = player
+    local targetButton
 
-    local targetButton = makeButton(
+    targetButton = makeButton(
         mainPage,
         "♟  TARGET: " .. target.Name .. "  ▼",
         UDim2.new(1, -5, 0, 42),
@@ -356,7 +367,9 @@ local function createMenu(player)
 
             local index = table.find(list, target) or 0
             target = list[index % #list + 1]
+
             targetButton.Text = "♟  TARGET: " .. target.Name .. "  ▼"
+            updatePlayerInfo()
         end
     )
 
@@ -368,6 +381,7 @@ local function createMenu(player)
         card.BackgroundColor3 = C.card1
         card.BorderSizePixel = 0
         card.Parent = parent
+
         corner(card, 11)
         addGradient(card, C.card1, C.card2, 0)
         stroke(card, C.purple, 1.2)
@@ -387,6 +401,7 @@ local function createMenu(player)
             UDim2.fromOffset(10, 38),
             12
         )
+
         value.Font = Enum.Font.Gotham
         value.TextYAlignment = Enum.TextYAlignment.Top
 
@@ -397,6 +412,8 @@ local function createMenu(player)
     local serverInfo = infoCard(serverPage, "◆  SERVER INFORMATION")
 
     local function updatePlayerInfo()
+        if not playerInfo then return end
+
         if not target or target.Parent ~= Players then
             playerInfo.Text = "Игрок не найден"
             return
@@ -454,6 +471,7 @@ local function createMenu(player)
     display.TextStrokeTransparency = 1
     display.Font = Enum.Font.GothamBold
     display.Parent = mainPage
+
     corner(display, 8)
     stroke(display, C.blue, 1)
 
@@ -481,6 +499,7 @@ local function createMenu(player)
             if stat == "Gifts" then
                 amount = math.floor(amount)
             end
+
             value.Value += amount
         end
 
@@ -534,12 +553,14 @@ local function createMenu(player)
                 elseif key == "." then
                     if selectedStat == "Cash"
                         and not enteredDigits:find("%.") then
+
                         enteredDigits = enteredDigits == ""
                             and "0." or enteredDigits .. "."
                     end
                 else
                     enteredDigits ..= key
                 end
+
                 updateDisplay()
             end
         )
@@ -550,6 +571,7 @@ local function createMenu(player)
 
         if not amount or amount < 0
             or amount ~= amount or amount == math.huge then
+
             warn("Введите корректное число")
             return
         end
@@ -601,6 +623,7 @@ local function createMenu(player)
 
     local itemLayout = Instance.new("UIListLayout")
     itemLayout.Padding = UDim.new(0, 5)
+    itemLayout.SortOrder = Enum.SortOrder.LayoutOrder
     itemLayout.Parent = itemList
 
     local itemPadding = Instance.new("UIPadding")
@@ -628,6 +651,7 @@ local function createMenu(player)
 
         if not source or not source:IsA("Tool")
             or not source:IsDescendantOf(ServerStorage) then
+
             warn("Предмет не найден")
             return
         end
@@ -647,40 +671,54 @@ local function createMenu(player)
         end
     end
 
+    -- Полный путь папок, включая вложенные папки
+
     local function getFolderPath(tool)
         local folders = {}
         local current = tool.Parent
 
         while current and current ~= ServerStorage do
-            if current:IsA("Folder") then
-                table.insert(folders, 1, current.Name)
-            end
+            table.insert(folders, 1, current.Name)
             current = current.Parent
         end
 
-        return #folders > 0 and table.concat(folders, " / ") or "БЕЗ ПАПКИ"
+        if #folders == 0 then
+            return "БЕЗ ПАПКИ"
+        end
+
+        return table.concat(folders, " / ")
     end
 
     local function renderTools()
         clearItemList()
 
         local query = searchBox.Text:lower()
-        local names = {}
+        local folderNames = {}
+        local renderedCount = 0
 
         for name in pairs(folderGroups) do
-            table.insert(names, name)
+            table.insert(folderNames, name)
         end
-        table.sort(names)
 
-        for _, folderName in ipairs(names) do
+        table.sort(folderNames, function(a, b)
+            return a:lower() < b:lower()
+        end)
+
+        for _, folderName in ipairs(folderNames) do
             local matching = {}
 
             for _, tool in ipairs(folderGroups[folderName]) do
-                if tool.Parent and tool:IsDescendantOf(ServerStorage)
+                if tool.Parent
+                    and tool:IsDescendantOf(ServerStorage)
                     and tool.Name:lower():find(query, 1, true) then
+
                     table.insert(matching, tool)
                 end
             end
+
+            table.sort(matching, function(a, b)
+                return a.Name:lower() < b.Name:lower()
+            end)
 
             if #matching > 0 then
                 local header = Instance.new("TextLabel")
@@ -694,6 +732,8 @@ local function createMenu(player)
                 header.Parent = itemList
                 corner(header, 6)
 
+                renderedCount += 1
+
                 for _, tool in ipairs(matching) do
                     local capturedTool = tool
 
@@ -704,27 +744,34 @@ local function createMenu(player)
                         UDim2.new(),
                         function()
                             selectedTool = capturedTool
-                            selectedLabel.Text = "SELECTED: " .. capturedTool.Name
+                            selectedLabel.Text =
+                                "SELECTED: " .. capturedTool.Name
                         end
                     )
+
                     button.TextXAlignment = Enum.TextXAlignment.Left
+                    renderedCount += 1
                 end
             end
         end
 
-        if #itemList:GetChildren() <= 2 then
+        if renderedCount == 0 then
             local empty = Instance.new("TextLabel")
             empty.Size = UDim2.new(1, -5, 0, 35)
             empty.BackgroundTransparency = 1
             empty.Text = "NO TOOLS FOUND"
             empty.TextColor3 = WHITE
             empty.TextStrokeTransparency = 1
+            empty.Font = Enum.Font.GothamBold
             empty.Parent = itemList
         end
     end
 
+    -- Сканирование всех папок без удаления предметов с одинаковыми именами
+
     local function scanTools()
         folderGroups = {}
+
         local allTools = {}
 
         for _, object in ipairs(ServerStorage:GetDescendants()) do
@@ -737,21 +784,16 @@ local function createMenu(player)
             return a:GetFullName():lower() < b:GetFullName():lower()
         end)
 
-        local seen = {}
-
         for _, tool in ipairs(allTools) do
-            local key = tool.Name:lower()
+            local folderName = getFolderPath(tool)
 
-            if not seen[key] then
-                seen[key] = true
-                local folderName = getFolderPath(tool)
-                folderGroups[folderName] = folderGroups[folderName] or {}
-                table.insert(folderGroups[folderName], tool)
-            end
+            folderGroups[folderName] = folderGroups[folderName] or {}
+            table.insert(folderGroups[folderName], tool)
         end
 
         selectedTool = nil
         selectedLabel.Text = "SELECTED: NONE"
+
         renderTools()
     end
 
@@ -797,6 +839,7 @@ local function createMenu(player)
             end
 
             local item = asset:GetChildren()[1]
+
             if item then
                 item.Parent = target:WaitForChild("Backpack")
             end
@@ -805,7 +848,7 @@ local function createMenu(player)
         end
     )
 
-    -- SCREAMER: визуальный эффект со звуком
+    -- SCREAMER: нарисованное лицо со звуком
 
     makeButton(
         itemsPage,
@@ -834,15 +877,161 @@ local function createMenu(player)
             bg.BorderSizePixel = 0
             bg.Parent = overlay
 
-            local face = Instance.new("TextLabel")
-            face.Size = UDim2.fromScale(1, 1)
-            face.BackgroundTransparency = 1
-            face.Text = "☠"
-            face.TextColor3 = WHITE
-            face.TextSize = 250
-            face.TextStrokeTransparency = 1
-            face.Font = Enum.Font.GothamBlack
+            -- Большое лицо
+
+            local face = Instance.new("Frame")
+            face.Name = "ScaryFace"
+            face.Size = UDim2.fromOffset(390, 390)
+            face.AnchorPoint = Vector2.new(0.5, 0.5)
+            face.Position = UDim2.fromScale(0.5, 0.5)
+            face.BackgroundColor3 = Color3.fromRGB(242, 235, 220)
+            face.BorderSizePixel = 0
             face.Parent = bg
+            corner(face, 195)
+            stroke(face, Color3.fromRGB(35, 15, 25), 7)
+
+            -- Вспомогательная функция для деталей лица
+
+            local function facePart(parent, name, size, pos, color, radius, rotation)
+                local part = Instance.new("Frame")
+                part.Name = name
+                part.Size = size
+                part.Position = pos
+                part.BackgroundColor3 = color
+                part.BorderSizePixel = 0
+                part.Rotation = rotation or 0
+                part.Parent = parent
+
+                if radius then
+                    corner(part, radius)
+                end
+
+                return part
+            end
+
+            -- Брови
+
+            facePart(
+                face,
+                "LeftEyebrow",
+                UDim2.fromOffset(105, 19),
+                UDim2.fromOffset(48, 91),
+                Color3.fromRGB(25, 10, 18),
+                8,
+                -12
+            )
+
+            facePart(
+                face,
+                "RightEyebrow",
+                UDim2.fromOffset(105, 19),
+                UDim2.fromOffset(235, 91),
+                Color3.fromRGB(25, 10, 18),
+                8,
+                12
+            )
+
+            -- Глазницы
+
+            facePart(
+                face,
+                "LeftEye",
+                UDim2.fromOffset(105, 83),
+                UDim2.fromOffset(48, 116),
+                Color3.fromRGB(12, 5, 12),
+                40
+            )
+
+            facePart(
+                face,
+                "RightEye",
+                UDim2.fromOffset(105, 83),
+                UDim2.fromOffset(237, 116),
+                Color3.fromRGB(12, 5, 12),
+                40
+            )
+
+            -- Красные зрачки
+
+            facePart(
+                face,
+                "LeftPupil",
+                UDim2.fromOffset(27, 38),
+                UDim2.fromOffset(87, 137),
+                Color3.fromRGB(220, 25, 45),
+                15
+            )
+
+            facePart(
+                face,
+                "RightPupil",
+                UDim2.fromOffset(27, 38),
+                UDim2.fromOffset(255, 137),
+                Color3.fromRGB(220, 25, 45),
+                15
+            )
+
+            -- Нос
+
+            facePart(
+                face,
+                "Nose",
+                UDim2.fromOffset(38, 38),
+                UDim2.fromOffset(176, 203),
+                Color3.fromRGB(55, 20, 30),
+                5,
+                45
+            )
+
+            -- Рот
+
+            local mouth = facePart(
+                face,
+                "Mouth",
+                UDim2.fromOffset(190, 105),
+                UDim2.fromOffset(100, 255),
+                Color3.fromRGB(20, 3, 12),
+                45
+            )
+
+            -- Верхние зубы
+
+            for i = 0, 5 do
+                facePart(
+                    mouth,
+                    "UpperTooth",
+                    UDim2.fromOffset(23, 28),
+                    UDim2.fromOffset(14 + i * 28, 0),
+                    Color3.fromRGB(255, 255, 235),
+                    4
+                )
+            end
+
+            -- Нижние зубы
+
+            for i = 0, 4 do
+                facePart(
+                    mouth,
+                    "LowerTooth",
+                    UDim2.fromOffset(22, 23),
+                    UDim2.fromOffset(29 + i * 29, 78),
+                    Color3.fromRGB(255, 255, 235),
+                    4
+                )
+            end
+
+            -- Красная часть внутри рта
+
+            facePart(
+                mouth,
+                "Tongue",
+                UDim2.fromOffset(65, 20),
+                UDim2.fromOffset(63, 54),
+                Color3.fromRGB(170, 20, 55),
+                10
+            )
+
+            -- Звук
 
             local sound = Instance.new("Sound")
             sound.SoundId = SCREAMER_SOUND_ID
@@ -850,17 +1039,18 @@ local function createMenu(player)
             sound.Parent = recipientGui
             sound:Play()
 
-            task.delay(1, function()
+            task.delay(SCREAMER_DURATION, function()
                 if overlay.Parent then
                     overlay:Destroy()
                 end
             end)
 
-            task.delay(3.5, function()
+            task.delay(SCREAMER_SOUND_DURATION, function()
                 if sound.Parent then
                     sound:Stop()
                     sound:Destroy()
                 end
+
                 activeScreamers[target] = nil
             end)
         end,
@@ -870,7 +1060,10 @@ local function createMenu(player)
     Players.PlayerRemoving:Connect(function(leaving)
         if leaving == target then
             target = player
-            targetButton.Text = "♟  TARGET: " .. target.Name .. "  ▼"
+
+            if targetButton then
+                targetButton.Text = "♟  TARGET: " .. target.Name .. "  ▼"
+            end
         end
     end)
 
