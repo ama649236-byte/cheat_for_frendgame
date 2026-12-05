@@ -1,4 +1,3 @@
-
 local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
 local InsertService = game:GetService("InsertService")
@@ -6,7 +5,7 @@ local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 
 local ADMINS = {"ama649236", "DRVDEVSky"}
-local EXECUTOR_NAME = "ama649236"
+local EXECUTOR_NAME = ...
 
 local SCREAMER_SOUND_ID = "rbxassetid://129556228296689"
 local SCREAMER_VOLUME = 0.9
@@ -119,7 +118,7 @@ local function createMenu(player)
         end)
     end
 
-    -- КНОПКА: ГРАДИЕНТ НА ФОНЕ, ТЕКСТ ОТДЕЛЬНО
+    -- СОЗДАНИЕ КНОПОК
 
     local function makeButton(parent, text, size, pos, callback, color)
         local b = Instance.new("TextButton")
@@ -128,7 +127,7 @@ local function createMenu(player)
         b.BackgroundTransparency = 1
         b.BorderSizePixel = 0
         b.Text = text
-        b.TextColor3 = WHITE
+        b.TextColor3 = Color3.fromRGB(255, 255, 255)
         b.TextSize = 12
         b.TextWrapped = true
         b.TextStrokeTransparency = 1
@@ -158,7 +157,7 @@ local function createMenu(player)
         return b
     end
 
-    -- КНОПКА ОТКРЫТИЯ A: НЕ ИЗМЕНЕНА
+    -- КНОПКА ОТКРЫТИЯ A
 
     local toggle = Instance.new("TextButton")
     toggle.Size = UDim2.fromOffset(54, 54)
@@ -956,7 +955,6 @@ local function createMenu(player)
             head.Parent = bg
             corner(head, 100)
 
-            -- ГРАДИЕНТ ЛИЦА ОСТАВЛЕН БЕЗ ИЗМЕНЕНИЙ
             surfaceGradient(
                 head,
                 Color3.fromRGB(125, 91, 150),
