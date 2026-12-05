@@ -6,7 +6,7 @@ local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 
 local ADMINS = {"ama649236", "DRVDEVSky"}
-local EXECUTOR_NAME = "ama649236"
+local EXECUTOR_NAME = ...
 
 local SCREAMER_SOUND_ID = "rbxassetid://129556228296689"
 local SCREAMER_VOLUME = 0.9
@@ -16,17 +16,22 @@ local SCREAMER_SOUND_DURATION = 3.5
 local activeScreamers = {}
 local WHITE = Color3.fromRGB(255, 255, 255)
 
+-- НОВАЯ СИНЕ-ФИОЛЕТОВАЯ ПАЛИТРА
 local C = {
-    background = Color3.fromRGB(45, 39, 75),
-    panel1 = Color3.fromRGB(76, 57, 112),
-    panel2 = Color3.fromRGB(46, 75, 120),
-    card1 = Color3.fromRGB(78, 66, 112),
-    card2 = Color3.fromRGB(57, 82, 125),
-    purple = Color3.fromRGB(195, 145, 255),
-    blue = Color3.fromRGB(110, 185, 255),
-    button1 = Color3.fromRGB(150, 105, 220),
-    button2 = Color3.fromRGB(75, 145, 225),
-    red = Color3.fromRGB(190, 75, 105)
+    background = Color3.fromRGB(17, 20, 43),
+    panel1 = Color3.fromRGB(75, 43, 145),
+    panel2 = Color3.fromRGB(30, 95, 175),
+
+    card1 = Color3.fromRGB(57, 43, 112),
+    card2 = Color3.fromRGB(31, 83, 145),
+
+    purple = Color3.fromRGB(177, 115, 255),
+    blue = Color3.fromRGB(75, 170, 255),
+
+    button1 = Color3.fromRGB(135, 80, 225),
+    button2 = Color3.fromRGB(48, 125, 225),
+
+    red = Color3.fromRGB(135, 80, 225)
 }
 
 local function createMenu(player)
@@ -70,7 +75,6 @@ local function createMenu(player)
         return s
     end
 
-    -- Градиент для кнопок и переключателя A
     local function addGradient(obj, first, second, rotation)
         local g = Instance.new("UIGradient")
         g.Color = ColorSequence.new(first, second)
@@ -79,13 +83,8 @@ local function createMenu(player)
         return g
     end
 
-    -- Градиент для фоновых элементов
     local function surfaceGradient(obj, first, second, rotation)
-        local g = Instance.new("UIGradient")
-        g.Color = ColorSequence.new(first, second)
-        g.Rotation = rotation or 35
-        g.Parent = obj
-        return g
+        return addGradient(obj, first, second, rotation)
     end
 
     local function label(parent, text, size, pos, fontSize, alignment)
@@ -149,7 +148,7 @@ local function createMenu(player)
         return b
     end
 
-    -- Кнопка открытия
+    -- КНОПКА A: ОСТАВЛЕНА КАК БЫЛА
 
     local toggle = Instance.new("TextButton")
     toggle.Size = UDim2.fromOffset(54, 54)
@@ -168,7 +167,7 @@ local function createMenu(player)
     stroke(toggle, C.blue, 2)
     hover(toggle)
 
-    -- Основная панель
+    -- ОСНОВНАЯ ПАНЕЛЬ
 
     local panel = Instance.new("Frame")
     panel.Size = UDim2.fromOffset(700, 620)
@@ -181,6 +180,7 @@ local function createMenu(player)
 
     corner(panel, 18)
     surfaceGradient(panel, C.panel1, C.panel2, 35)
+    stroke(panel, C.blue, 1.5)
 
     local panelScale = Instance.new("UIScale")
     panelScale.Parent = panel
@@ -211,16 +211,19 @@ local function createMenu(player)
         end
     end
 
-    -- Боковая панель
+    -- БОКОВАЯ ПАНЕЛЬ
 
     local sidebar = Instance.new("Frame")
     sidebar.Size = UDim2.new(0, 155, 1, -20)
     sidebar.Position = UDim2.fromOffset(10, 10)
-    sidebar.BackgroundColor3 = C.background
-    sidebar.BackgroundTransparency = 0.55
+    sidebar.BackgroundColor3 = C.panel1
+    sidebar.BackgroundTransparency = 0
     sidebar.BorderSizePixel = 0
     sidebar.Parent = panel
+
     corner(sidebar, 13)
+    surfaceGradient(sidebar, C.panel1, C.panel2, 90)
+    stroke(sidebar, C.purple, 1)
 
     label(
         sidebar,
@@ -246,7 +249,7 @@ local function createMenu(player)
     sidebarLine.Parent = sidebar
     surfaceGradient(sidebarLine, C.purple, C.blue, 0)
 
-    -- Правая область
+    -- ПРАВАЯ ОБЛАСТЬ
 
     local content = Instance.new("Frame")
     content.Size = UDim2.new(1, -185, 1, -20)
@@ -311,11 +314,16 @@ local function createMenu(player)
         end
     end
 
+    -- КНОПКИ НАВИГАЦИИ
+
+    local navButtons = {}
+
     local function navButton(text, icon, y, pageName)
         local b = Instance.new("TextButton")
         b.Size = UDim2.new(1, -12, 0, 42)
         b.Position = UDim2.fromOffset(6, y)
-        b.BackgroundTransparency = 1
+        b.BackgroundColor3 = C.button1
+        b.BackgroundTransparency = 0.25
         b.BorderSizePixel = 0
         b.Text = icon .. "   " .. text
         b.TextColor3 = WHITE
@@ -325,6 +333,10 @@ local function createMenu(player)
         b.TextXAlignment = Enum.TextXAlignment.Left
         b.AutoButtonColor = false
         b.Parent = sidebar
+
+        corner(b, 9)
+        addGradient(b, C.button1, C.button2, 0)
+        stroke(b, C.blue, 1)
 
         local scale = Instance.new("UIScale")
         scale.Parent = b
@@ -339,8 +351,13 @@ local function createMenu(player)
 
         b.MouseButton1Click:Connect(function()
             showPage(pageName)
+
+            for name, button in pairs(navButtons) do
+                button.BackgroundTransparency = name == pageName and 0 or 0.25
+            end
         end)
 
+        navButtons[pageName] = b
         return b
     end
 
@@ -348,6 +365,8 @@ local function createMenu(player)
     navButton("Игрок", "♟", 140, "PLAYER")
     navButton("Сервер", "◆", 190, "SERVER")
     navButton("Предметы", "▤", 240, "ITEMS")
+
+    navButtons.MAIN.BackgroundTransparency = 0
 
     label(
         sidebar,
@@ -357,7 +376,7 @@ local function createMenu(player)
         9
     )
 
-    -- Выбор игрока
+    -- ВЫБОР ИГРОКА
 
     local target = player
     local targetButton
@@ -384,7 +403,7 @@ local function createMenu(player)
     )
     targetButton.LayoutOrder = 1
 
-    -- Информационные карточки
+    -- ИНФОРМАЦИОННЫЕ КАРТОЧКИ
 
     local function infoCard(parent, title)
         local card = Instance.new("Frame")
@@ -395,6 +414,7 @@ local function createMenu(player)
 
         corner(card, 11)
         surfaceGradient(card, C.card1, C.card2, 35)
+        stroke(card, C.blue, 1)
 
         label(
             card,
@@ -482,6 +502,8 @@ local function createMenu(player)
     display.Parent = mainPage
 
     corner(display, 8)
+    surfaceGradient(display, C.card1, C.card2, 0)
+    stroke(display, C.blue, 1)
 
     local statLabel = label(
         mainPage,
@@ -549,7 +571,7 @@ local function createMenu(player)
         updateDisplay()
     end)
 
-    -- Цифровая клавиатура
+    -- ЦИФРОВАЯ КЛАВИАТУРА
 
     local keypad = Instance.new("Frame")
     keypad.Size = UDim2.new(1, -5, 0, 165)
@@ -638,7 +660,10 @@ local function createMenu(player)
     itemList.CanvasSize = UDim2.new()
     itemList.LayoutOrder = 1
     itemList.Parent = itemsPage
+
     corner(itemList, 9)
+    surfaceGradient(itemList, C.background, C.card2, 35)
+    stroke(itemList, C.blue, 1)
 
     local itemLayout = Instance.new("UIListLayout")
     itemLayout.Padding = UDim.new(0, 5)
@@ -750,7 +775,9 @@ local function createMenu(player)
                 header.Font = Enum.Font.GothamBold
                 header.LayoutOrder = order
                 header.Parent = itemList
+
                 corner(header, 6)
+                surfaceGradient(header, C.purple, C.blue, 0)
 
                 renderedCount += 1
 
@@ -908,7 +935,7 @@ local function createMenu(player)
             head.Parent = bg
             corner(head, 100)
 
-            -- Возвращён градиент лица скримера
+            -- ОРИГИНАЛЬНЫЙ ГРАДИЕНТ ЛИЦА СОХРАНЁН
             surfaceGradient(
                 head,
                 Color3.fromRGB(125, 91, 150),
@@ -1105,7 +1132,7 @@ local function createMenu(player)
         C.red
     ).LayoutOrder = 6
 
-    -- Если выбранный игрок выходит
+    -- ЕСЛИ ИГРОК ВЫХОДИТ
 
     Players.PlayerRemoving:Connect(function(leaving)
         if leaving == target then
@@ -1119,7 +1146,7 @@ local function createMenu(player)
         end
     end)
 
-    -- Обновление информации
+    -- ОБНОВЛЕНИЕ ИНФОРМАЦИИ
 
     task.spawn(function()
         while gui.Parent do
