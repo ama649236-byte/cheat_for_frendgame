@@ -161,14 +161,7 @@ local function createMenu(player)
         b.Parent = parent
 
         corner(b, 9)
-
-        if color == C.red then
-            addGradient(b, C.red, C.purple, 0)
-            stroke(b, C.pink, 1.2)
-        else
-            addGradient(b, C.blue, C.purple, 0)
-            stroke(b, C.blue, 1.2)
-        end
+        stroke(b, C.pink, 1.2)
 
         hover(b)
         b.MouseButton1Click:Connect(callback)
