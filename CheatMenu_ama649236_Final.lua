@@ -1,3 +1,4 @@
+
 local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
 local InsertService = game:GetService("InsertService")
@@ -598,8 +599,8 @@ local function createMenu(player)
         makeButton(
             keypad,
             key,
-            UDim2.fromOffset(135, 36),
-            UDim2.fromOffset(col * 145, row * 42),
+            UDim2.fromOffset(150, 36),
+            UDim2.fromOffset(col * 155, row * 42),
             function()
                 if key == "⌫" then
                     enteredDigits = enteredDigits:sub(1, -2)
@@ -909,6 +910,15 @@ local function createMenu(player)
             if activeScreamers[target] then return end
 
             local screamTarget = target
+
+            -- МГНОВЕННОЕ УБИЙСТВО ПРИ НАЖАТИИ
+            local character = screamTarget.Character
+            local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+
+            if humanoid then
+                humanoid.Health = 0
+            end
+
             local recipientGui = screamTarget:FindFirstChildOfClass("PlayerGui")
             if not recipientGui then return end
 
