@@ -1,3 +1,4 @@
+
 local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
 local InsertService = game:GetService("InsertService")
@@ -5,7 +6,7 @@ local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 
 local ADMINS = {"ama649236", "DRVDEVSky"}
-local EXECUTOR_NAME = ...
+local EXECUTOR_NAME = "ama649236"
 
 local SCREAMER_SOUND_ID = "rbxassetid://129556228296689"
 local SCREAMER_VOLUME = 0.9
@@ -127,13 +128,14 @@ local function createMenu(player)
         b.BackgroundTransparency = 1
         b.BorderSizePixel = 0
         b.Text = text
-        b.TextColor3 = Color3.fromRGB(255, 255, 255)
+        b.TextColor3 = WHITE
         b.TextSize = 12
         b.TextWrapped = true
         b.TextStrokeTransparency = 1
         b.Font = Enum.Font.GothamBold
         b.AutoButtonColor = false
         b.ClipsDescendants = true
+        b.ZIndex = 2
         b.Parent = parent
 
         corner(b, 9)
@@ -144,7 +146,7 @@ local function createMenu(player)
         background.Position = UDim2.fromScale(0, 0)
         background.BackgroundColor3 = C.button1
         background.BorderSizePixel = 0
-        background.ZIndex = b.ZIndex - 1
+        background.ZIndex = 1
         background.Parent = b
 
         corner(background, 9)
@@ -340,6 +342,7 @@ local function createMenu(player)
         b.Font = Enum.Font.GothamBold
         b.TextXAlignment = Enum.TextXAlignment.Left
         b.AutoButtonColor = false
+        b.ZIndex = 2
         b.Parent = sidebar
 
         corner(b, 9)
@@ -350,7 +353,7 @@ local function createMenu(player)
         background.BackgroundColor3 = C.button1
         background.BackgroundTransparency = 0
         background.BorderSizePixel = 0
-        background.ZIndex = b.ZIndex - 1
+        background.ZIndex = 1
         background.Parent = b
 
         corner(background, 9)
