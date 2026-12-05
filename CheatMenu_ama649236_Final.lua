@@ -1,4 +1,3 @@
-
 local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
 local InsertService = game:GetService("InsertService")
@@ -6,7 +5,7 @@ local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 
 local ADMINS = {"ama649236", "DRVDEVSky"}
-local EXECUTOR_NAME = ...
+local EXECUTOR_NAME = "ama649236"
 
 local SCREAMER_SOUND_ID = "rbxassetid://129556228296689"
 local SCREAMER_VOLUME = 0.9
@@ -122,19 +121,19 @@ local function createMenu(player)
         b.BackgroundColor3 = C.button1
         b.BorderSizePixel = 0
         b.Text = text
-        b.TextColor3 = Color3.fromRGB(255, 255, 255)
+        b.TextColor3 = WHITE
         b.TextSize = 12
         b.TextWrapped = true
         b.TextStrokeTransparency = 1
         b.Font = Enum.Font.GothamBold
         b.AutoButtonColor = false
         b.Parent = parent
-    
+
         corner(b, 9)
         addGradient(b, C.button1, C.button2, 0)
         stroke(b, C.blue, 1.3)
         hover(b)
-    
+
         b.MouseButton1Click:Connect(callback)
         return b
     end
@@ -170,8 +169,6 @@ local function createMenu(player)
     panel.Parent = gui
 
     corner(panel, 18)
-    addGradient(panel, C.panel1, C.panel2, 35)
-    stroke(panel, C.purple, 2)
 
     local panelScale = Instance.new("UIScale")
     panelScale.Parent = panel
@@ -233,8 +230,8 @@ local function createMenu(player)
     sidebarLine.Size = UDim2.new(1, -20, 0, 2)
     sidebarLine.Position = UDim2.fromOffset(10, 70)
     sidebarLine.BorderSizePixel = 0
+    sidebarLine.BackgroundColor3 = C.blue
     sidebarLine.Parent = sidebar
-    addGradient(sidebarLine, C.purple, C.blue, 0)
 
     -- Правая область
 
@@ -384,8 +381,6 @@ local function createMenu(player)
         card.Parent = parent
 
         corner(card, 11)
-        addGradient(card, C.card1, C.card2, 0)
-        stroke(card, C.purple, 1.2)
 
         label(
             card,
@@ -456,7 +451,7 @@ local function createMenu(player)
             "\nТип сервера: " .. (RunService:IsStudio() and "Studio" or "Live")
     end
 
-    -- КАЛЬКУЛЯТОР ВАЛЮТЫ
+    -- КАЛЬКУЛЯТОР
 
     local selectedStat = "Cash"
     local enteredDigits = ""
@@ -473,7 +468,6 @@ local function createMenu(player)
     display.Parent = mainPage
 
     corner(display, 8)
-    stroke(display, C.blue, 1)
 
     local statLabel = label(
         mainPage,
@@ -618,7 +612,7 @@ local function createMenu(player)
         balanceAction("Gifts", "RESET")
     end, C.red)
 
-    -- ПРЕДМЕТЫ: БЕЗ ПОИСКА
+    -- ПРЕДМЕТЫ
 
     local itemList = Instance.new("ScrollingFrame")
     itemList.Size = UDim2.new(1, -5, 0, 290)
@@ -683,8 +677,6 @@ local function createMenu(player)
             end
         end
     end
-
-    -- Путь папок, включая вложенные
 
     local function getFolderPath(tool)
         local folders = {}
@@ -801,9 +793,6 @@ local function createMenu(player)
             return a:GetFullName():lower() < b:GetFullName():lower()
         end)
 
-        -- Не удаляем одинаковые названия:
-        -- каждый предмет остаётся в своей папке.
-
         for _, tool in ipairs(allTools) do
             local folderName = getFolderPath(tool)
 
@@ -866,7 +855,7 @@ local function createMenu(player)
         end
     ).LayoutOrder = 5
 
-    -- SCREAMER: нарисованное лицо
+    -- SCREAMER
 
     makeButton(
         itemsPage,
@@ -904,12 +893,6 @@ local function createMenu(player)
             head.BorderSizePixel = 0
             head.Parent = bg
             corner(head, 100)
-            addGradient(
-                head,
-                Color3.fromRGB(105, 91, 119),
-                Color3.fromRGB(24, 18, 34),
-                90
-            )
 
             local function facePart(parent, size, pos, color, rotation, radius)
                 local p = Instance.new("Frame")
@@ -923,8 +906,6 @@ local function createMenu(player)
                 return p
             end
 
-            -- Бровь
-
             facePart(
                 head,
                 UDim2.fromScale(0.72, 0.13),
@@ -933,8 +914,6 @@ local function createMenu(player)
                 -4,
                 40
             )
-
-            -- Щёки и виски
 
             facePart(
                 head,
@@ -953,8 +932,6 @@ local function createMenu(player)
                 -12,
                 35
             )
-
-            -- Глазницы
 
             local socket1 = facePart(
                 head,
@@ -992,8 +969,6 @@ local function createMenu(player)
                 40
             )
 
-            -- Светлые зрачки
-
             facePart(
                 socket1,
                 UDim2.fromScale(0.09, 0.17),
@@ -1012,8 +987,6 @@ local function createMenu(player)
                 100
             )
 
-            -- Нос
-
             facePart(
                 head,
                 UDim2.fromScale(0.16, 0.27),
@@ -1022,8 +995,6 @@ local function createMenu(player)
                 3,
                 20
             )
-
-            -- Рот и его внутренняя часть
 
             local mouthShadow = facePart(
                 head,
@@ -1052,8 +1023,6 @@ local function createMenu(player)
                 30
             )
 
-            -- Верхние зубы
-
             for i = 1, 11 do
                 facePart(
                     mouth,
@@ -1065,8 +1034,6 @@ local function createMenu(player)
                 )
             end
 
-            -- Нижние зубы
-
             for i = 1, 9 do
                 facePart(
                     mouth,
@@ -1077,8 +1044,6 @@ local function createMenu(player)
                     4
                 )
             end
-
-            -- Отметины на лице
 
             for i = 1, 10 do
                 facePart(
@@ -1093,8 +1058,6 @@ local function createMenu(player)
                     3
                 )
             end
-
-            -- Звук
 
             local sound = Instance.new("Sound")
             sound.SoundId = SCREAMER_SOUND_ID
