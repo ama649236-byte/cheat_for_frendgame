@@ -25,7 +25,7 @@ local C = {
     card1 = Color3.fromRGB(25, 35, 70),
     card2 = Color3.fromRGB(31, 44, 88),
 
-    blue = Color3.fromRGB(36, 123, 255),
+    blue = Color3.fromRGB(6, 36, 105),
     purple = Color3.fromRGB(135, 59, 255),
     lightBlue = Color3.fromRGB(6, 36, 105),
 
