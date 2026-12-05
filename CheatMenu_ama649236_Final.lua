@@ -1,3 +1,4 @@
+
 local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
 local InsertService = game:GetService("InsertService")
@@ -69,7 +70,17 @@ local function createMenu(player)
         return s
     end
 
+    -- Градиент для кнопок и переключателя A
     local function addGradient(obj, first, second, rotation)
+        local g = Instance.new("UIGradient")
+        g.Color = ColorSequence.new(first, second)
+        g.Rotation = rotation or 35
+        g.Parent = obj
+        return g
+    end
+
+    -- Градиент для фоновых элементов
+    local function surfaceGradient(obj, first, second, rotation)
         local g = Instance.new("UIGradient")
         g.Color = ColorSequence.new(first, second)
         g.Rotation = rotation or 35
@@ -169,6 +180,7 @@ local function createMenu(player)
     panel.Parent = gui
 
     corner(panel, 18)
+    surfaceGradient(panel, C.panel1, C.panel2, 35)
 
     local panelScale = Instance.new("UIScale")
     panelScale.Parent = panel
@@ -232,6 +244,7 @@ local function createMenu(player)
     sidebarLine.BorderSizePixel = 0
     sidebarLine.BackgroundColor3 = C.blue
     sidebarLine.Parent = sidebar
+    surfaceGradient(sidebarLine, C.purple, C.blue, 0)
 
     -- Правая область
 
@@ -381,6 +394,7 @@ local function createMenu(player)
         card.Parent = parent
 
         corner(card, 11)
+        surfaceGradient(card, C.card1, C.card2, 35)
 
         label(
             card,
@@ -893,6 +907,14 @@ local function createMenu(player)
             head.BorderSizePixel = 0
             head.Parent = bg
             corner(head, 100)
+
+            -- Возвращён градиент лица скримера
+            surfaceGradient(
+                head,
+                Color3.fromRGB(125, 91, 150),
+                Color3.fromRGB(35, 42, 75),
+                35
+            )
 
             local function facePart(parent, size, pos, color, rotation, radius)
                 local p = Instance.new("Frame")
