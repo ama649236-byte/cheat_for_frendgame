@@ -302,6 +302,7 @@ local function createMenu(player)
     end
 
     -- ИЗМЕНЕНИЕ БАЛАНСА
+
     local function balanceAction(stat, amount)
         if not target or target.Parent ~= Players then
             warn("TARGET не найден")
@@ -325,7 +326,6 @@ local function createMenu(player)
             return
         end
 
-        -- ИСПРАВЛЕНО: GIFTS ТЕПЕРЬ NUMBERVALUE
         if stat == "Gifts" and not value:IsA("NumberValue") then
             warn("Gifts должен быть NumberValue")
             return
@@ -471,28 +471,11 @@ local function createMenu(player)
         end, true
     )
 
-    local searchBox = Instance.new("TextBox")
-    searchBox.Size = UDim2.new(1, -24, 0, 38)
-    searchBox.Position = UDim2.fromOffset(12, 72)
-    searchBox.BackgroundColor3 = C.card1
-    searchBox.BorderSizePixel = 0
-    searchBox.PlaceholderText = "⌕  Search tools..."
-    searchBox.PlaceholderColor3 = WHITE
-    searchBox.Text = ""
-    searchBox.TextColor3 = WHITE
-    searchBox.TextTransparency = 0
-    searchBox.TextSize = 13
-    searchBox.TextStrokeTransparency = 1
-    searchBox.Font = Enum.Font.Gotham
-    searchBox.ClearTextOnFocus = false
-    searchBox.Parent = extraPanel
-    corner(searchBox, 9)
-    gradient(searchBox, C.card1, C.card2, 0)
-    outline(searchBox, C.blue, 1.3)
+    -- СПИСОК ПРЕДМЕТОВ ПО ПАПКАМ
 
     local itemList = Instance.new("ScrollingFrame")
-    itemList.Size = UDim2.new(1, -24, 0, 235)
-    itemList.Position = UDim2.fromOffset(12, 118)
+    itemList.Size = UDim2.new(1, -24, 0, 281)
+    itemList.Position = UDim2.fromOffset(12, 72)
     itemList.BackgroundColor3 = C.background
     itemList.BorderSizePixel = 0
     itemList.ScrollBarThickness = 4
@@ -516,6 +499,7 @@ local function createMenu(player)
     itemPadding.Parent = itemList
 
     local selectedTool = nil
+    local folderGroups = {}
 
     local selectedLabel = Instance.new("TextLabel")
     selectedLabel.Size = UDim2.new(1, -24, 0, 38)
@@ -531,18 +515,6 @@ local function createMenu(player)
     corner(selectedLabel, 8)
     gradient(selectedLabel, C.card1, C.card2, 0)
     outline(selectedLabel, C.blue, 1.2)
-
-    local function makeItemActionButton(text, icon, y, callback, danger)
-        return makeButton(
-            extraPanel,
-            text,
-            icon,
-            UDim2.fromOffset(12, y),
-            UDim2.new(1, -24, 0, 42),
-            callback,
-            danger
-        )
-    end
 
     local function giveTool(source)
         local recipient = target
@@ -570,8 +542,6 @@ local function createMenu(player)
         print("Выдан предмет " .. item.Name .. " игроку " .. recipient.Name)
     end
 
-    local foundTools = {}
-
     local function clearItemList()
         for _, child in ipairs(itemList:GetChildren()) do
             if child:IsA("TextButton") or child:IsA("TextLabel") then
@@ -580,61 +550,112 @@ local function createMenu(player)
         end
     end
 
-    local function renderFilteredTools()
+    local function getFolderPath(tool)
+        local folders = {}
+        local current = tool.Parent
+
+        while current and current ~= ServerStorage do
+            if current:IsA("Folder") then
+                table.insert(folders, 1, current.Name)
+            end
+
+            current = current.Parent
+        end
+
+        if #folders == 0 then
+            return "БЕЗ ПАПКИ"
+        end
+
+        return table.concat(folders, " / ")
+    end
+
+    local function renderTools()
         clearItemList()
 
-        local query = searchBox.Text:lower()
-        local visibleCount = 0
+        local folderNames = {}
 
-        for _, tool in ipairs(foundTools) do
-            if tool.Parent and tool.Name:lower():find(query, 1, true) then
-                visibleCount += 1
-                local capturedTool = tool
+        for folderName in pairs(folderGroups) do
+            table.insert(folderNames, folderName)
+        end
 
-                local button = Instance.new("TextButton")
-                button.Size = UDim2.new(1, -4, 0, 36)
-                button.BackgroundColor3 = C.button1
-                button.BorderSizePixel = 0
-                button.Text = "◆   " .. capturedTool.Name
-                button.TextColor3 = WHITE
-                button.TextTransparency = 0
-                button.TextSize = 12
-                button.TextStrokeTransparency = 1
-                button.Font = Enum.Font.GothamBold
-                button.LayoutOrder = visibleCount
-                button.Parent = itemList
-                corner(button, 7)
-                gradient(button, C.button1, C.button2, 0)
-                outline(button, C.blue, 1)
+        table.sort(folderNames)
 
-                button.MouseButton1Click:Connect(function()
-                    selectedTool = capturedTool
-                    selectedLabel.Text = "◆  SELECTED: " .. capturedTool.Name
+        local order = 0
 
-                    for _, other in ipairs(itemList:GetChildren()) do
-                        if other:IsA("TextButton") then
-                            local otherGradient = other:FindFirstChildOfClass("UIGradient")
-                            if otherGradient then
-                                otherGradient.Color = ColorSequence.new(C.button1, C.button2)
+        for _, folderName in ipairs(folderNames) do
+            order += 1
+
+            local headerLabel = Instance.new("TextLabel")
+            headerLabel.Size = UDim2.new(1, -4, 0, 30)
+            headerLabel.BackgroundColor3 = C.panel2
+            headerLabel.BorderSizePixel = 0
+            headerLabel.Text = "📁  " .. folderName
+            headerLabel.TextColor3 = WHITE
+            headerLabel.TextSize = 12
+            headerLabel.TextStrokeTransparency = 1
+            headerLabel.Font = Enum.Font.GothamBold
+            headerLabel.TextXAlignment = Enum.TextXAlignment.Left
+            headerLabel.LayoutOrder = order
+            headerLabel.Parent = itemList
+            corner(headerLabel, 7)
+            outline(headerLabel, C.purple, 1)
+
+            for _, tool in ipairs(folderGroups[folderName]) do
+                if tool.Parent and tool:IsDescendantOf(ServerStorage) then
+                    order += 1
+
+                    local capturedTool = tool
+
+                    local button = Instance.new("TextButton")
+                    button.Size = UDim2.new(1, -4, 0, 36)
+                    button.BackgroundColor3 = C.button1
+                    button.BorderSizePixel = 0
+                    button.Text = "◆   " .. capturedTool.Name
+                    button.TextColor3 = WHITE
+                    button.TextTransparency = 0
+                    button.TextSize = 12
+                    button.TextStrokeTransparency = 1
+                    button.Font = Enum.Font.GothamBold
+                    button.TextXAlignment = Enum.TextXAlignment.Left
+                    button.LayoutOrder = order
+                    button.Parent = itemList
+                    corner(button, 7)
+                    gradient(button, C.button1, C.button2, 0)
+                    outline(button, C.blue, 1)
+
+                    button.MouseButton1Click:Connect(function()
+                        selectedTool = capturedTool
+                        selectedLabel.Text = "◆  SELECTED: " .. capturedTool.Name
+
+                        for _, other in ipairs(itemList:GetChildren()) do
+                            if other:IsA("TextButton") then
+                                local otherGradient = other:FindFirstChildOfClass("UIGradient")
+
+                                if otherGradient then
+                                    otherGradient.Color =
+                                        ColorSequence.new(C.button1, C.button2)
+                                end
                             end
                         end
-                    end
 
-                    local selectedGradient = button:FindFirstChildOfClass("UIGradient")
-                    if selectedGradient then
-                        selectedGradient.Color = ColorSequence.new(C.selected1, C.selected2)
-                    end
-                end)
+                        local selectedGradient =
+                            button:FindFirstChildOfClass("UIGradient")
+
+                        if selectedGradient then
+                            selectedGradient.Color =
+                                ColorSequence.new(C.selected1, C.selected2)
+                        end
+                    end)
+                end
             end
         end
 
-        if visibleCount == 0 then
+        if #folderNames == 0 then
             local empty = Instance.new("TextLabel")
             empty.Size = UDim2.new(1, -4, 0, 38)
             empty.BackgroundTransparency = 1
-            empty.Text = "NOTHING FOUND"
+            empty.Text = "NO TOOLS FOUND"
             empty.TextColor3 = WHITE
-            empty.TextTransparency = 0
             empty.TextSize = 12
             empty.Font = Enum.Font.Gotham
             empty.Parent = itemList
@@ -642,40 +663,70 @@ local function createMenu(player)
     end
 
     local function scanTools()
-        foundTools = {}
+        folderGroups = {}
+
+        local allTools = {}
 
         for _, object in ipairs(ServerStorage:GetDescendants()) do
             if object:IsA("Tool") then
-                table.insert(foundTools, object)
+                table.insert(allTools, object)
             end
         end
 
-        table.sort(foundTools, function(a, b)
-            return a.Name:lower() < b.Name:lower()
+        table.sort(allTools, function(a, b)
+            return a:GetFullName():lower() < b:GetFullName():lower()
         end)
+
+        local seenNames = {}
+
+        for _, tool in ipairs(allTools) do
+            local nameKey = tool.Name:lower()
+
+            if not seenNames[nameKey] then
+                seenNames[nameKey] = true
+
+                local folderName = getFolderPath(tool)
+
+                if not folderGroups[folderName] then
+                    folderGroups[folderName] = {}
+                end
+
+                table.insert(folderGroups[folderName], tool)
+            end
+        end
 
         selectedTool = nil
         selectedLabel.Text = "◆  SELECTED: NONE"
-        renderFilteredTools()
 
-        print("Найдено Tool: " .. #foundTools)
+        renderTools()
+
+        local count = 0
+
+        for _, tools in pairs(folderGroups) do
+            count += #tools
+        end
+
+        print("Найдено уникальных Tool: " .. count)
     end
 
-    searchBox.Changed:Connect(function(property)
-    if property == "Text" then
-        renderFilteredTools()
+    local function makeItemActionButton(text, icon, y, callback, danger)
+        return makeButton(
+            extraPanel,
+            text,
+            icon,
+            UDim2.fromOffset(12, y),
+            UDim2.new(1, -24, 0, 42),
+            callback,
+            danger
+        )
     end
-end)
-
-searchBox.FocusLost:Connect(function()
-    renderFilteredTools()
-end)
 
     makeItemActionButton("GIVE SELECTED ITEM", "🎁", 413, function()
         if not selectedTool then
             warn("Сначала выбери предмет")
             return
         end
+
         giveTool(selectedTool)
     end)
 
@@ -707,6 +758,8 @@ end)
 
         asset:Destroy()
     end)
+
+    -- SCREAMER
 
     local function triggerScreamer()
         local recipient = target
@@ -754,6 +807,7 @@ end)
         head.BorderSizePixel = 0
         head.Parent = bg
         corner(head, 100)
+
         gradient(
             head,
             Color3.fromRGB(105, 91, 119),
