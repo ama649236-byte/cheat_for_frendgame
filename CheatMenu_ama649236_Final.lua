@@ -2,6 +2,7 @@ local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
 local InsertService = game:GetService("InsertService")
 local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
 
 local ADMINS = {"ama649236", "DRVDEVSky"}
 local EXECUTOR_NAME = ...
@@ -15,27 +16,22 @@ local activeScreamers = {}
 
 local WHITE = Color3.fromRGB(255, 255, 255)
 
+-- Более светлая палитра
 local C = {
-    background = Color3.fromRGB(8, 7, 15),
-    panel1 = Color3.fromRGB(22, 16, 38),
-    panel2 = Color3.fromRGB(16, 24, 43),
-    card1 = Color3.fromRGB(31, 23, 49),
-    card2 = Color3.fromRGB(23, 32, 52),
+    background = Color3.fromRGB(31, 29, 48),
+    panel1 = Color3.fromRGB(49, 39, 72),
+    panel2 = Color3.fromRGB(39, 52, 82),
+    card1 = Color3.fromRGB(62, 51, 91),
+    card2 = Color3.fromRGB(47, 65, 98),
 
-    purple = Color3.fromRGB(190, 135, 255),
-    blue = Color3.fromRGB(120, 190, 255),
+    purple = Color3.fromRGB(202, 157, 255),
+    blue = Color3.fromRGB(135, 195, 255),
 
-    button1 = Color3.fromRGB(155, 115, 225),
-    button2 = Color3.fromRGB(85, 155, 225),
+    button1 = Color3.fromRGB(155, 125, 225),
+    button2 = Color3.fromRGB(95, 160, 230),
 
-    selected1 = Color3.fromRGB(180, 125, 245),
-    selected2 = Color3.fromRGB(105, 175, 245),
-
-    text = WHITE,
-    muted = WHITE,
-
-    green = Color3.fromRGB(55, 145, 115),
-    red = Color3.fromRGB(155, 55, 85)
+    green = Color3.fromRGB(75, 175, 140),
+    red = Color3.fromRGB(190, 85, 110)
 }
 
 local function createMenu(player)
@@ -50,98 +46,29 @@ local function createMenu(player)
     gui.ResetOnSpawn = false
     gui.Parent = playerGui
 
-    -- АНИМАЦИИ
-
     local function tweenObject(object, duration, properties, style, direction)
-        local info = TweenInfo.new(
-            duration or 0.18,
-            style or Enum.EasingStyle.Quad,
-            direction or Enum.EasingDirection.Out
+        local tween = TweenService:Create(
+            object,
+            TweenInfo.new(
+                duration or 0.18,
+                style or Enum.EasingStyle.Quad,
+                direction or Enum.EasingDirection.Out
+            ),
+            properties
         )
-
-        local tween = TweenService:Create(object, info, properties)
         tween:Play()
-
         return tween
     end
 
-    local function addHoverAnimation(button)
-        local scale = Instance.new("UIScale")
-        scale.Scale = 1
-        scale.Parent = button
-
-        local stroke = button:FindFirstChildOfClass("UIStroke")
-
-        button.MouseEnter:Connect(function()
-            tweenObject(scale, 0.12, {
-                Scale = 1.035
-            })
-
-            if stroke then
-                tweenObject(stroke, 0.12, {
-                    Thickness = 2.5,
-                    Transparency = 0
-                })
-            end
-        end)
-
-        button.MouseLeave:Connect(function()
-            tweenObject(scale, 0.15, {
-                Scale = 1
-            })
-
-            if stroke then
-                tweenObject(stroke, 0.15, {
-                    Thickness = 1.5,
-                    Transparency = 0.05
-                })
-            end
-        end)
-
-        button.MouseButton1Down:Connect(function()
-            tweenObject(scale, 0.07, {
-                Scale = 0.96
-            })
-        end)
-
-        button.MouseButton1Up:Connect(function()
-            tweenObject(scale, 0.1, {
-                Scale = 1.035
-            })
-        end)
-
-        return scale
-    end
-
-    local function forceWhiteText(obj)
-        if obj:IsA("TextLabel")
-            or obj:IsA("TextButton")
-            or obj:IsA("TextBox") then
-
-            obj.TextColor3 = WHITE
-            obj.TextTransparency = 0
-            obj.TextStrokeTransparency = 1
-
-            if obj:IsA("TextBox") then
-                obj.PlaceholderColor3 = WHITE
-            end
-        end
-    end
-
-    gui.DescendantAdded:Connect(forceWhiteText)
-
     local function corner(obj, radius)
         local c = Instance.new("UICorner")
-        c.CornerRadius = UDim.new(0, radius)
+        c.CornerRadius = UDim.new(0, radius or 10)
         c.Parent = obj
     end
 
     local function gradient(obj, color1, color2, rotation)
         local g = Instance.new("UIGradient")
-        g.Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0, color1 or C.purple),
-            ColorSequenceKeypoint.new(1, color2 or C.blue)
-        })
+        g.Color = ColorSequence.new(color1 or C.purple, color2 or C.blue)
         g.Rotation = rotation or 0
         g.Parent = obj
         return g
@@ -151,136 +78,115 @@ local function createMenu(player)
         local s = Instance.new("UIStroke")
         s.Color = color or C.purple
         s.Thickness = thickness or 1.5
-        s.Transparency = 0.05
-        s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        s.Transparency = 0.08
         s.Parent = obj
         return s
     end
 
-    local function makeLabel(parent, text, size, pos, fontSize, color)
-        local l = Instance.new("TextLabel")
-        l.Size = size
-        l.Position = pos
-        l.BackgroundTransparency = 1
-        l.Text = text
-        l.TextColor3 = WHITE
-        l.TextTransparency = 0
-        l.TextSize = fontSize or 14
-        l.Font = Enum.Font.GothamBold
-        l.TextStrokeTransparency = 1
-        l.Parent = parent
-        return l
+    local function addHover(button)
+        local scale = Instance.new("UIScale")
+        scale.Parent = button
+
+        button.MouseEnter:Connect(function()
+            tweenObject(scale, 0.12, {Scale = 1.035})
+        end)
+
+        button.MouseLeave:Connect(function()
+            tweenObject(scale, 0.12, {Scale = 1})
+        end)
+
+        button.MouseButton1Down:Connect(function()
+            tweenObject(scale, 0.07, {Scale = 0.96})
+        end)
+
+        button.MouseButton1Up:Connect(function()
+            tweenObject(scale, 0.1, {Scale = 1.035})
+        end)
     end
 
-    local function makeButton(parent, text, icon, position, size, callback, danger)
-        local b = Instance.new("TextButton")
-        b.Size = size
-        b.Position = position
-        b.BackgroundColor3 = C.button1
-        b.BorderSizePixel = 0
-        b.Text = ""
-        b.AutoButtonColor = false
-        b.Parent = parent
-        corner(b, 10)
-
-        gradient(b, C.button1, C.button2, 0)
-        outline(b, danger and C.purple or C.blue, 1.6)
-        addHoverAnimation(b)
-
-        makeLabel(
-            b,
-            icon or "",
-            UDim2.fromOffset(35, 35),
-            UDim2.new(0, 7, 0.5, -17),
-            21,
-            WHITE
-        )
-
-        local title = makeLabel(
-            b,
-            text,
-            UDim2.new(1, -48, 1, 0),
-            UDim2.fromOffset(43, 0),
-            12,
-            WHITE
-        )
-        title.TextXAlignment = Enum.TextXAlignment.Center
-
-        b.MouseButton1Click:Connect(callback)
-        return b
+    local function makeLabel(parent, text, size, pos, fontSize, alignment)
+        local label = Instance.new("TextLabel")
+        label.Size = size
+        label.Position = pos
+        label.BackgroundTransparency = 1
+        label.Text = text
+        label.TextColor3 = WHITE
+        label.TextSize = fontSize or 14
+        label.Font = Enum.Font.GothamBold
+        label.TextWrapped = true
+        label.TextXAlignment = alignment or Enum.TextXAlignment.Left
+        label.Parent = parent
+        return label
     end
+
+    local function makeButton(parent, text, position, size, callback, color)
+        local button = Instance.new("TextButton")
+        button.Size = size
+        button.Position = position
+        button.BackgroundColor3 = color or C.button1
+        button.BorderSizePixel = 0
+        button.Text = text
+        button.TextColor3 = WHITE
+        button.TextSize = 13
+        button.TextWrapped = true
+        button.Font = Enum.Font.GothamBold
+        button.AutoButtonColor = false
+        button.Parent = parent
+
+        corner(button, 9)
+        gradient(button, color or C.button1, C.button2)
+        outline(button, C.blue, 1.3)
+        addHover(button)
+
+        button.MouseButton1Click:Connect(callback)
+        return button
+    end
+
+    -- Главное окно
 
     local toggle = Instance.new("TextButton")
-    toggle.Size = UDim2.fromOffset(52, 52)
-    toggle.Position = UDim2.new(1, -65, 0.5, -26)
+    toggle.Size = UDim2.fromOffset(54, 54)
+    toggle.Position = UDim2.new(1, -70, 0.5, -27)
     toggle.BackgroundColor3 = C.panel1
     toggle.Text = "A"
     toggle.TextColor3 = WHITE
-    toggle.TextTransparency = 0
     toggle.TextSize = 29
-    toggle.TextStrokeTransparency = 1
     toggle.Font = Enum.Font.GothamBold
     toggle.AutoButtonColor = false
     toggle.Parent = gui
-    corner(toggle, 26)
+    corner(toggle, 27)
     gradient(toggle, C.purple, C.blue, 45)
     outline(toggle, C.blue, 2)
-    addHoverAnimation(toggle)
+    addHover(toggle)
 
     local panel = Instance.new("Frame")
-    panel.Size = UDim2.fromOffset(430, 620)
+    panel.Size = UDim2.fromOffset(470, 650)
     panel.AnchorPoint = Vector2.new(0.5, 0.5)
-    panel.Position = UDim2.new(0.5, -225, 0.5, 0)
+    panel.Position = UDim2.fromScale(0.5, 0.5)
     panel.BackgroundColor3 = C.panel1
     panel.BorderSizePixel = 0
     panel.Visible = false
     panel.Parent = gui
-    corner(panel, 19)
+    corner(panel, 18)
     gradient(panel, C.panel1, C.panel2, 35)
     outline(panel, C.purple, 2)
 
     local panelScale = Instance.new("UIScale")
-    panelScale.Scale = 1
     panelScale.Parent = panel
-
-    local extraPanel = Instance.new("Frame")
-    extraPanel.Name = "ItemsWindow"
-    extraPanel.Size = UDim2.fromOffset(430, 620)
-    extraPanel.AnchorPoint = Vector2.new(0.5, 0.5)
-    extraPanel.Position = UDim2.new(0.5, 225, 0.5, 0)
-    extraPanel.BackgroundColor3 = C.panel1
-    extraPanel.BorderSizePixel = 0
-    extraPanel.Visible = false
-    extraPanel.Parent = gui
-    corner(extraPanel, 19)
-    gradient(extraPanel, C.panel1, C.panel2, 35)
-    outline(extraPanel, C.blue, 2)
-
-    local extraPanelScale = Instance.new("UIScale")
-    extraPanelScale.Scale = 1
-    extraPanelScale.Parent = extraPanel
 
     local menuOpen = false
     local animationToken = 0
 
     local function setMenuVisible(visible)
         animationToken += 1
-        local currentToken = animationToken
-
+        local token = animationToken
         menuOpen = visible
 
         if visible then
             panel.Visible = true
-            extraPanel.Visible = true
-
             panelScale.Scale = 0.88
-            extraPanelScale.Scale = 0.88
 
-            tweenObject(panelScale, 0.22, {
-                Scale = 1
-            }, Enum.EasingStyle.Back)
-
-            tweenObject(extraPanelScale, 0.25, {
+            tweenObject(panelScale, 0.25, {
                 Scale = 1
             }, Enum.EasingStyle.Back)
 
@@ -290,147 +196,285 @@ local function createMenu(player)
         else
             tweenObject(panelScale, 0.16, {
                 Scale = 0.88
-            }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-
-            tweenObject(extraPanelScale, 0.16, {
-                Scale = 0.88
-            }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+            })
 
             tweenObject(toggle, 0.15, {
                 Rotation = 0
             })
 
             task.delay(0.18, function()
-                if animationToken == currentToken and not menuOpen then
+                if animationToken == token and not menuOpen then
                     panel.Visible = false
-                    extraPanel.Visible = false
-
                     panelScale.Scale = 1
-                    extraPanelScale.Scale = 1
                 end
             end)
         end
     end
 
-    local function header(parent, title, subtitle, icon)
-        makeLabel(
-            parent, icon,
-            UDim2.fromOffset(45, 45),
-            UDim2.fromOffset(12, 8),
-            29, WHITE
-        )
+    -- Шапка и приветствие
 
-        local t = makeLabel(
-            parent, title,
-            UDim2.new(1, -70, 0, 32),
-            UDim2.fromOffset(58, 8),
-            19, WHITE
-        )
-        t.TextXAlignment = Enum.TextXAlignment.Left
+    makeLabel(
+        panel,
+        "♛  AMA649236 ADMIN",
+        UDim2.new(1, -30, 0, 35),
+        UDim2.fromOffset(18, 12),
+        21
+    )
 
-        local s = makeLabel(
-            parent, subtitle,
-            UDim2.new(1, -70, 0, 20),
-            UDim2.fromOffset(58, 38),
-            11, WHITE
-        )
-        s.TextXAlignment = Enum.TextXAlignment.Left
+    makeLabel(
+        panel,
+        "CONTROL CENTER  •  ADMINISTRATION",
+        UDim2.new(1, -30, 0, 20),
+        UDim2.fromOffset(19, 45),
+        10
+    )
 
-        local line = Instance.new("Frame")
-        line.Size = UDim2.new(1, -24, 0, 2)
-        line.Position = UDim2.fromOffset(12, 62)
-        line.BorderSizePixel = 0
-        line.BackgroundColor3 = C.purple
-        line.Parent = parent
-        gradient(line, C.purple, C.blue, 0)
+    local greeting = Instance.new("Frame")
+    greeting.Size = UDim2.new(1, -24, 0, 65)
+    greeting.Position = UDim2.fromOffset(12, 75)
+    greeting.BackgroundColor3 = C.card1
+    greeting.BorderSizePixel = 0
+    greeting.Parent = panel
+    corner(greeting, 12)
+    gradient(greeting, C.card1, C.card2)
+    outline(greeting, C.blue, 1.2)
+
+    makeLabel(
+        greeting,
+        "WELCOME BACK, " .. player.DisplayName .. "!",
+        UDim2.new(1, -20, 0, 28),
+        UDim2.fromOffset(12, 7),
+        15
+    )
+
+    makeLabel(
+        greeting,
+        "Добро пожаловать в панель управления",
+        UDim2.new(1, -20, 0, 20),
+        UDim2.fromOffset(12, 36),
+        11
+    )
+
+    -- Переключение вкладок
+
+    local tabs = Instance.new("Frame")
+    tabs.Size = UDim2.new(1, -24, 0, 42)
+    tabs.Position = UDim2.fromOffset(12, 150)
+    tabs.BackgroundTransparency = 1
+    tabs.Parent = panel
+
+    local content = Instance.new("Frame")
+    content.Size = UDim2.new(1, -24, 1, -207)
+    content.Position = UDim2.fromOffset(12, 198)
+    content.BackgroundTransparency = 1
+    content.Parent = panel
+
+    local pages = {}
+
+    local function createPage(name)
+        local page = Instance.new("ScrollingFrame")
+        page.Name = name
+        page.Size = UDim2.fromScale(1, 1)
+        page.BackgroundTransparency = 1
+        page.BorderSizePixel = 0
+        page.ScrollBarThickness = 4
+        page.ScrollBarImageColor3 = C.blue
+        page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+        page.CanvasSize = UDim2.new()
+        page.Visible = false
+        page.Parent = content
+
+        local layout = Instance.new("UIListLayout")
+        layout.Padding = UDim.new(0, 9)
+        layout.SortOrder = Enum.SortOrder.LayoutOrder
+        layout.Parent = page
+
+        local padding = Instance.new("UIPadding")
+        padding.PaddingTop = UDim.new(0, 5)
+        padding.PaddingBottom = UDim.new(0, 10)
+        padding.Parent = page
+
+        pages[name] = page
+        return page
     end
 
-    header(panel, "AMA649236 MENU", "PLAYER CONTROL", "♛")
-    header(extraPanel, "ITEM SELECTOR", "SERVER STORAGE", "◆")
+    local mainPage = createPage("MAIN")
+    local playerPage = createPage("PLAYER INFO")
+    local serverPage = createPage("SERVER INFO")
+    local itemsPage = createPage("ITEMS")
 
-    local scroll = Instance.new("ScrollingFrame")
-    scroll.Size = UDim2.new(1, -12, 1, -76)
-    scroll.Position = UDim2.fromOffset(6, 68)
-    scroll.BackgroundTransparency = 1
-    scroll.BorderSizePixel = 0
-    scroll.ScrollBarThickness = 3
-    scroll.ScrollBarImageColor3 = C.purple
-    scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
-    scroll.CanvasSize = UDim2.new()
-    scroll.Parent = panel
+    local activePage = nil
 
-    local layout = Instance.new("UIListLayout")
-    layout.Padding = UDim.new(0, 12)
-    layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-    layout.SortOrder = Enum.SortOrder.LayoutOrder
-    layout.Parent = scroll
+    local function showPage(name)
+        activePage = name
 
-    local padding = Instance.new("UIPadding")
-    padding.PaddingTop = UDim.new(0, 6)
-    padding.PaddingBottom = UDim.new(0, 10)
-    padding.Parent = scroll
+        for pageName, page in pairs(pages) do
+            page.Visible = pageName == name
+        end
+    end
+
+    local tabNames = {"MAIN", "PLAYER", "SERVER", "ITEMS"}
+
+    for i, name in ipairs(tabNames) do
+        local button = makeButton(
+            tabs,
+            name,
+            UDim2.new((i - 1) * 0.25, 3, 0, 0),
+            UDim2.new(0.25, -6, 1, 0),
+            function()
+                showPage(name == "PLAYER" and "PLAYER INFO"
+                    or name == "SERVER" and "SERVER INFO"
+                    or name == "ITEMS" and "ITEMS"
+                    or "MAIN")
+            end
+        )
+        button.TextSize = 10
+    end
+
+    -- Карточки информации
+
+    local function makeInfoCard(parent, title, icon)
+        local card = Instance.new("Frame")
+        card.Size = UDim2.new(1, -5, 0, 105)
+        card.BackgroundColor3 = C.card1
+        card.BorderSizePixel = 0
+        card.Parent = parent
+        corner(card, 11)
+        gradient(card, C.card1, C.card2)
+        outline(card, C.purple, 1.2)
+
+        makeLabel(
+            card,
+            icon .. "  " .. title,
+            UDim2.new(1, -18, 0, 25),
+            UDim2.fromOffset(10, 5),
+            14
+        )
+
+        local value = makeLabel(
+            card,
+            "Загрузка...",
+            UDim2.new(1, -20, 1, -34),
+            UDim2.fromOffset(10, 32),
+            12
+        )
+        value.Font = Enum.Font.Gotham
+        value.TextYAlignment = Enum.TextYAlignment.Top
+
+        return value
+    end
+
+    -- Выбор игрока
 
     local target = player
 
-    local choose = Instance.new("TextButton")
-    choose.Size = UDim2.new(1, -18, 0, 42)
-    choose.BackgroundColor3 = C.button1
-    choose.TextColor3 = WHITE
-    choose.TextTransparency = 0
-    choose.TextSize = 14
-    choose.TextStrokeTransparency = 1
-    choose.Font = Enum.Font.GothamBold
-    choose.Text = "♟   TARGET: " .. target.Name .. "   ▼"
-    choose.LayoutOrder = 1
-    choose.AutoButtonColor = false
-    choose.Parent = scroll
-    corner(choose, 10)
-    gradient(choose, C.button1, C.button2, 0)
-    outline(choose, C.blue, 1.5)
-    addHoverAnimation(choose)
+    local targetButton = makeButton(
+        mainPage,
+        "♟  TARGET: " .. target.Name .. "  ▼",
+        UDim2.new(),
+        UDim2.new(1, -5, 0, 42),
+        function()
+            local list = Players:GetPlayers()
+            if #list == 0 then return end
 
-    choose.MouseButton1Click:Connect(function()
-        local list = Players:GetPlayers()
-        if #list == 0 then return end
+            local index = table.find(list, target) or 0
+            target = list[index % #list + 1]
 
-        local index = table.find(list, target) or 0
-        target = list[index % #list + 1]
-        choose.Text = "♟   TARGET: " .. target.Name .. "   ▼"
-    end)
+            targetButton.Text = "♟  TARGET: " .. target.Name .. "  ▼"
+        end
+    )
 
-    local order = 2
+    local playerInfoValue = makeInfoCard(
+        playerPage,
+        "PLAYER INFORMATION",
+        "♟"
+    )
 
-    local function makeCard(name, icon, height)
-        local card = Instance.new("Frame")
-        card.Size = UDim2.new(1, -18, 0, height)
-        card.BackgroundColor3 = C.card1
-        card.BorderSizePixel = 0
-        card.LayoutOrder = order
-        card.Parent = scroll
-        corner(card, 13)
-        gradient(card, C.card1, C.card2, 0)
-        outline(card, C.purple, 1.4)
+    local serverInfoValue = makeInfoCard(
+        serverPage,
+        "SERVER INFORMATION",
+        "◆"
+    )
 
-        makeLabel(
-            card, icon,
-            UDim2.fromOffset(30, 30),
-            UDim2.fromOffset(9, 3),
-            21, WHITE
-        )
+    local function updatePlayerInfo()
+        if not target or target.Parent ~= Players then
+            playerInfoValue.Text = "Игрок не найден"
+            return
+        end
 
-        local title = makeLabel(
-            card, name,
-            UDim2.new(1, -48, 0, 30),
-            UDim2.fromOffset(43, 3),
-            15, WHITE
-        )
-        title.TextXAlignment = Enum.TextXAlignment.Left
+        local character = target.Character
+        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 
-        order += 1
-        return card
+        local health = humanoid and math.floor(humanoid.Health) or "нет персонажа"
+        local maxHealth = humanoid and math.floor(humanoid.MaxHealth) or "-"
+
+        local stats = target:FindFirstChild("leaderstats")
+        local cash = stats and stats:FindFirstChild("Cash")
+        local gifts = stats and stats:FindFirstChild("Gifts")
+
+        playerInfoValue.Text =
+            "Ник: " .. target.Name ..
+            "\nDisplayName: " .. target.DisplayName ..
+            "\nUserId: " .. target.UserId ..
+            "\nВозраст аккаунта: " .. target.AccountAge .. " дней" ..
+            "\nЗдоровье: " .. health .. " / " .. maxHealth ..
+            "\nCash: " .. (cash and tostring(cash.Value) or "нет данных") ..
+            "\nGifts: " .. (gifts and tostring(gifts.Value) or "нет данных")
     end
 
-    -- ИЗМЕНЕНИЕ БАЛАНСА
+    local serverStart = os.clock()
+
+    local function updateServerInfo()
+        local elapsed = math.floor(os.clock() - serverStart)
+        local hours = math.floor(elapsed / 3600)
+        local minutes = math.floor((elapsed % 3600) / 60)
+        local seconds = elapsed % 60
+
+        serverInfoValue.Text =
+            "Игроков: " .. #Players:GetPlayers() ..
+            "\nМаксимум игроков: " .. Players.MaxPlayers ..
+            "\nPlaceId: " .. game.PlaceId ..
+            "\nJobId: " .. (game.JobId ~= "" and game.JobId or "Studio / локальный сервер") ..
+            "\nВремя работы скрипта: " ..
+            string.format("%02d:%02d:%02d", hours, minutes, seconds) ..
+            "\nТип сервера: " .. (RunService:IsStudio() and "Studio" or "Live")
+    end
+
+    -- MAIN: управление балансом
+
+    local function makeSection(parent, title)
+        local label = Instance.new("TextLabel")
+        label.Size = UDim2.new(1, -5, 0, 32)
+        label.BackgroundColor3 = C.card1
+        label.Text = title
+        label.TextColor3 = WHITE
+        label.TextSize = 14
+        label.Font = Enum.Font.GothamBold
+        label.BorderSizePixel = 0
+        label.Parent = parent
+        corner(label, 8)
+        return label
+    end
+
+    makeSection(mainPage, "BALANCE CONTROL")
+
+    local selectedStat = "Cash"
+    local enteredDigits = ""
+
+    local display = Instance.new("TextLabel")
+    display.Size = UDim2.new(1, -5, 0, 42)
+    display.BackgroundColor3 = C.background
+    display.Text = "0"
+    display.TextColor3 = WHITE
+    display.TextSize = 21
+    display.Font = Enum.Font.GothamBold
+    display.Parent = mainPage
+    corner(display, 8)
+    outline(display, C.blue, 1)
+
+    local function updateDisplay()
+        display.Text = enteredDigits == "" and "0" or enteredDigits
+    end
 
     local function balanceAction(stat, amount)
         if not target or target.Parent ~= Players then
@@ -445,108 +489,62 @@ local function createMenu(player)
         end
 
         local value = stats:FindFirstChild(stat)
-        if not value then
-            warn(stat .. " не найден")
-            return
-        end
-
-        if stat == "Cash" and not value:IsA("NumberValue") then
-            warn("Cash должен быть NumberValue")
-            return
-        end
-
-        if stat == "Gifts" and not value:IsA("NumberValue") then
-            warn("Gifts должен быть NumberValue")
+        if not value or not value:IsA("NumberValue") then
+            warn(stat .. " должен быть NumberValue")
             return
         end
 
         if amount == "RESET" then
             value.Value = 0
-        else
-            if typeof(amount) ~= "number" then return end
-
+        elseif typeof(amount) == "number" then
             if stat == "Gifts" then
                 amount = math.floor(amount)
             end
-
             value.Value += amount
         end
 
         print("Изменён " .. stat .. " игрока " .. target.Name)
+        updatePlayerInfo()
     end
 
-    local balanceCard = makeCard("BALANCE CONTROL", "$", 380)
-    local selectedStat = "Cash"
-    local enteredDigits = ""
-
-    local display = Instance.new("TextLabel")
-    display.Size = UDim2.new(1, -20, 0, 42)
-    display.Position = UDim2.fromOffset(10, 48)
-    display.BackgroundColor3 = C.background
-    display.TextColor3 = WHITE
-    display.TextTransparency = 0
-    display.TextSize = 21
-    display.TextStrokeTransparency = 1
-    display.Font = Enum.Font.GothamBold
-    display.Text = "0"
-    display.Parent = balanceCard
-    corner(display, 8)
-    outline(display, C.blue, 1.2)
-
-    local function updateDisplay()
-        display.Text = enteredDigits == "" and "0" or enteredDigits
+    local function smallButton(text, callback)
+        return makeButton(
+            mainPage,
+            text,
+            UDim2.new(),
+            UDim2.new(1, -5, 0, 37),
+            callback
+        )
     end
 
-    local function padButton(text, x, y, width, callback)
-        local b = Instance.new("TextButton")
-        b.Size = UDim2.fromOffset(width, 38)
-        b.Position = UDim2.fromOffset(x, y)
-        b.BackgroundColor3 = C.button1
-        b.BorderSizePixel = 0
-        b.TextColor3 = WHITE
-        b.TextTransparency = 0
-        b.TextSize = 15
-        b.TextStrokeTransparency = 1
-        b.Font = Enum.Font.GothamBold
-        b.Text = text
-        b.AutoButtonColor = false
-        b.Parent = balanceCard
-        corner(b, 8)
-        gradient(b, C.button1, C.button2, 0)
-        outline(b, C.blue, 1.2)
-        addHoverAnimation(b)
-
-        b.MouseButton1Click:Connect(callback)
-        return b
-    end
-
-    padButton("◉  CASH", 10, 98, 180, function()
+    smallButton("CASH", function()
         selectedStat = "Cash"
-        updateDisplay()
     end)
 
-    padButton("GIFTS", 204, 98, 180, function()
+    smallButton("GIFTS", function()
         selectedStat = "Gifts"
-        updateDisplay()
     end)
 
     local keys = {
-        "1", "2", "3",
-        "4", "5", "6",
-        "7", "8", "9",
-        ".", "0", "⌫"
+        "1", "2", "3", "4", "5", "6",
+        "7", "8", "9", ".", "0", "⌫"
     }
+
+    local keypad = Instance.new("Frame")
+    keypad.Size = UDim2.new(1, -5, 0, 165)
+    keypad.BackgroundTransparency = 1
+    keypad.Parent = mainPage
 
     for i, key in ipairs(keys) do
         local index = i - 1
-        local column = index % 3
+        local col = index % 3
         local row = math.floor(index / 3)
 
-        padButton(
+        makeButton(
+            keypad,
             key,
-            10 + column * 128,
-            150 + row * 43,
-            116,
+            UDim2.fromOffset(col * 145, row * 42),
+            UDim2.fromOffset(135, 36),
             function()
                 if key == "⌫" then
                     enteredDigits = enteredDigits:sub(1, -2)
@@ -564,12 +562,7 @@ local function createMenu(player)
         )
     end
 
-    padButton("▤  CLEAR", 10, 324, 180, function()
-        enteredDigits = ""
-        updateDisplay()
-    end)
-
-    padButton("＋  ADD", 204, 324, 180, function()
+    smallButton("＋ ADD " .. selectedStat, function()
         local amount = tonumber(enteredDigits)
 
         if not amount or amount < 0
@@ -583,70 +576,64 @@ local function createMenu(player)
         updateDisplay()
     end)
 
-    local reset = makeCard("RESET BALANCE", "↻", 85)
+    smallButton("CLEAR INPUT", function()
+        enteredDigits = ""
+        updateDisplay()
+    end)
 
-    makeButton(
-        reset, "RESET CASH", "▤",
-        UDim2.fromOffset(10, 40),
-        UDim2.new(0.5, -15, 0, 38),
-        function()
-            balanceAction("Cash", "RESET")
-        end, true
-    )
+    smallButton("RESET CASH", function()
+        balanceAction("Cash", "RESET")
+    end)
 
-    makeButton(
-        reset, "RESET GIFTS", "🎁",
-        UDim2.new(0.5, 5, 0, 40),
-        UDim2.new(0.5, -15, 0, 38),
-        function()
-            balanceAction("Gifts", "RESET")
-        end, true
-    )
+    smallButton("RESET GIFTS", function()
+        balanceAction("Gifts", "RESET")
+    end)
 
-    -- СПИСОК ПРЕДМЕТОВ ПО ПАПКАМ
+    -- ITEMS: список предметов
 
     local itemList = Instance.new("ScrollingFrame")
-    itemList.Size = UDim2.new(1, -24, 0, 281)
-    itemList.Position = UDim2.fromOffset(12, 72)
+    itemList.Size = UDim2.new(1, -5, 0, 300)
     itemList.BackgroundColor3 = C.background
     itemList.BorderSizePixel = 0
     itemList.ScrollBarThickness = 4
-    itemList.ScrollBarImageColor3 = C.blue
     itemList.AutomaticCanvasSize = Enum.AutomaticSize.Y
     itemList.CanvasSize = UDim2.new()
-    itemList.Parent = extraPanel
-    corner(itemList, 10)
-    outline(itemList, C.purple, 1.3)
+    itemList.Parent = itemsPage
+    corner(itemList, 9)
 
     local itemLayout = Instance.new("UIListLayout")
-    itemLayout.Padding = UDim.new(0, 6)
-    itemLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    itemLayout.Padding = UDim.new(0, 5)
     itemLayout.Parent = itemList
 
     local itemPadding = Instance.new("UIPadding")
-    itemPadding.PaddingTop = UDim.new(0, 7)
-    itemPadding.PaddingBottom = UDim.new(0, 7)
-    itemPadding.PaddingLeft = UDim.new(0, 7)
-    itemPadding.PaddingRight = UDim.new(0, 7)
+    itemPadding.PaddingTop = UDim.new(0, 6)
+    itemPadding.PaddingLeft = UDim.new(0, 6)
+    itemPadding.PaddingRight = UDim.new(0, 6)
     itemPadding.Parent = itemList
 
     local selectedTool = nil
     local folderGroups = {}
 
-    local selectedLabel = Instance.new("TextLabel")
-    selectedLabel.Size = UDim2.new(1, -24, 0, 38)
-    selectedLabel.Position = UDim2.fromOffset(12, 365)
-    selectedLabel.BackgroundColor3 = C.card1
-    selectedLabel.TextColor3 = WHITE
-    selectedLabel.TextTransparency = 0
-    selectedLabel.TextSize = 13
-    selectedLabel.TextStrokeTransparency = 1
-    selectedLabel.Font = Enum.Font.GothamBold
-    selectedLabel.Text = "◆  SELECTED: NONE"
-    selectedLabel.Parent = extraPanel
-    corner(selectedLabel, 8)
-    gradient(selectedLabel, C.card1, C.card2, 0)
-    outline(selectedLabel, C.blue, 1.2)
+    local searchBox = Instance.new("TextBox")
+    searchBox.Size = UDim2.new(1, -5, 0, 38)
+    searchBox.BackgroundColor3 = C.card1
+    searchBox.PlaceholderText = "Поиск предметов..."
+    searchBox.PlaceholderColor3 = WHITE
+    searchBox.Text = ""
+    searchBox.TextColor3 = WHITE
+    searchBox.TextSize = 13
+    searchBox.Font = Enum.Font.Gotham
+    searchBox.ClearTextOnFocus = false
+    searchBox.Parent = itemsPage
+    corner(searchBox, 8)
+
+    local selectedLabel = makeLabel(
+        itemsPage,
+        "SELECTED: NONE",
+        UDim2.new(1, -5, 0, 30),
+        UDim2.new(),
+        12
+    )
 
     local function giveTool(source)
         local recipient = target
@@ -658,7 +645,7 @@ local function createMenu(player)
 
         if not source or not source:IsA("Tool")
             or not source:IsDescendantOf(ServerStorage) then
-            warn("Предмет больше не найден в ServerStorage")
+            warn("Предмет не найден в ServerStorage")
             return
         end
 
@@ -674,14 +661,6 @@ local function createMenu(player)
         print("Выдан предмет " .. item.Name .. " игроку " .. recipient.Name)
     end
 
-    local function clearItemList()
-        for _, child in ipairs(itemList:GetChildren()) do
-            if child:IsA("TextButton") or child:IsA("TextLabel") then
-                child:Destroy()
-            end
-        end
-    end
-
     local function getFolderPath(tool)
         local folders = {}
         local current = tool.Parent
@@ -690,20 +669,24 @@ local function createMenu(player)
             if current:IsA("Folder") then
                 table.insert(folders, 1, current.Name)
             end
-
             current = current.Parent
         end
 
-        if #folders == 0 then
-            return "БЕЗ ПАПКИ"
-        end
+        return #folders > 0 and table.concat(folders, " / ") or "БЕЗ ПАПКИ"
+    end
 
-        return table.concat(folders, " / ")
+    local function clearItemList()
+        for _, child in ipairs(itemList:GetChildren()) do
+            if child:IsA("TextButton") or child:IsA("TextLabel") then
+                child:Destroy()
+            end
+        end
     end
 
     local function renderTools()
         clearItemList()
 
+        local query = searchBox.Text:lower()
         local folderNames = {}
 
         for folderName in pairs(folderGroups) do
@@ -712,93 +695,58 @@ local function createMenu(player)
 
         table.sort(folderNames)
 
-        local order = 0
-
         for _, folderName in ipairs(folderNames) do
-            order += 1
-
-            local headerLabel = Instance.new("TextLabel")
-            headerLabel.Size = UDim2.new(1, -4, 0, 30)
-            headerLabel.BackgroundColor3 = C.panel2
-            headerLabel.BorderSizePixel = 0
-            headerLabel.Text = "📁  " .. folderName
-            headerLabel.TextColor3 = WHITE
-            headerLabel.TextSize = 12
-            headerLabel.TextStrokeTransparency = 1
-            headerLabel.Font = Enum.Font.GothamBold
-            headerLabel.TextXAlignment = Enum.TextXAlignment.Left
-            headerLabel.LayoutOrder = order
-            headerLabel.Parent = itemList
-            corner(headerLabel, 7)
-            outline(headerLabel, C.purple, 1)
+            local matching = {}
 
             for _, tool in ipairs(folderGroups[folderName]) do
-                if tool.Parent and tool:IsDescendantOf(ServerStorage) then
-                    order += 1
+                if tool.Parent and tool:IsDescendantOf(ServerStorage)
+                    and tool.Name:lower():find(query, 1, true) then
+                    table.insert(matching, tool)
+                end
+            end
 
+            if #matching > 0 then
+                local header = Instance.new("TextLabel")
+                header.Size = UDim2.new(1, -4, 0, 28)
+                header.BackgroundColor3 = C.panel2
+                header.Text = "📁  " .. folderName
+                header.TextColor3 = WHITE
+                header.TextSize = 11
+                header.Font = Enum.Font.GothamBold
+                header.Parent = itemList
+                header.LayoutOrder = 0
+                corner(header, 6)
+
+                for _, tool in ipairs(matching) do
                     local capturedTool = tool
 
-                    local button = Instance.new("TextButton")
-                    button.Size = UDim2.new(1, -4, 0, 36)
-                    button.BackgroundColor3 = C.button1
-                    button.BorderSizePixel = 0
-                    button.Text = "◆   " .. capturedTool.Name
-                    button.TextColor3 = WHITE
-                    button.TextTransparency = 0
-                    button.TextSize = 12
-                    button.TextStrokeTransparency = 1
-                    button.Font = Enum.Font.GothamBold
+                    local button = makeButton(
+                        itemList,
+                        "◆  " .. capturedTool.Name,
+                        UDim2.new(),
+                        UDim2.new(1, -4, 0, 34),
+                        function()
+                            selectedTool = capturedTool
+                            selectedLabel.Text = "SELECTED: " .. capturedTool.Name
+                        end
+                    )
                     button.TextXAlignment = Enum.TextXAlignment.Left
-                    button.LayoutOrder = order
-                    button.AutoButtonColor = false
-                    button.Parent = itemList
-                    corner(button, 7)
-                    gradient(button, C.button1, C.button2, 0)
-                    outline(button, C.blue, 1)
-                    addHoverAnimation(button)
-
-                    button.MouseButton1Click:Connect(function()
-                        selectedTool = capturedTool
-                        selectedLabel.Text = "◆  SELECTED: " .. capturedTool.Name
-
-                        for _, other in ipairs(itemList:GetChildren()) do
-                            if other:IsA("TextButton") then
-                                local otherGradient = other:FindFirstChildOfClass("UIGradient")
-
-                                if otherGradient then
-                                    otherGradient.Color =
-                                        ColorSequence.new(C.button1, C.button2)
-                                end
-                            end
-                        end
-
-                        local selectedGradient =
-                            button:FindFirstChildOfClass("UIGradient")
-
-                        if selectedGradient then
-                            selectedGradient.Color =
-                                ColorSequence.new(C.selected1, C.selected2)
-                        end
-                    end)
                 end
             end
         end
 
-        if #folderNames == 0 then
+        if #itemList:GetChildren() <= 2 then
             local empty = Instance.new("TextLabel")
-            empty.Size = UDim2.new(1, -4, 0, 38)
+            empty.Size = UDim2.new(1, -5, 0, 35)
             empty.BackgroundTransparency = 1
             empty.Text = "NO TOOLS FOUND"
             empty.TextColor3 = WHITE
-            empty.TextSize = 12
-            empty.Font = Enum.Font.Gotham
             empty.Parent = itemList
         end
     end
 
     local function scanTools()
         folderGroups = {}
-
         local allTools = {}
 
         for _, object in ipairs(ServerStorage:GetDescendants()) do
@@ -814,84 +762,85 @@ local function createMenu(player)
         local seenNames = {}
 
         for _, tool in ipairs(allTools) do
-            local nameKey = tool.Name:lower()
+            local key = tool.Name:lower()
 
-            if not seenNames[nameKey] then
-                seenNames[nameKey] = true
+            if not seenNames[key] then
+                seenNames[key] = true
 
                 local folderName = getFolderPath(tool)
-
-                if not folderGroups[folderName] then
-                    folderGroups[folderName] = {}
-                end
-
+                folderGroups[folderName] = folderGroups[folderName] or {}
                 table.insert(folderGroups[folderName], tool)
             end
         end
 
         selectedTool = nil
-        selectedLabel.Text = "◆  SELECTED: NONE"
-
+        selectedLabel.Text = "SELECTED: NONE"
         renderTools()
 
         local count = 0
-
-        for _, tools in pairs(folderGroups) do
-            count += #tools
+        for _, group in pairs(folderGroups) do
+            count += #group
         end
 
         print("Найдено уникальных Tool: " .. count)
     end
 
-    local function makeItemActionButton(text, icon, y, callback, danger)
-        return makeButton(
-            extraPanel,
-            text,
-            icon,
-            UDim2.fromOffset(12, y),
-            UDim2.new(1, -24, 0, 42),
-            callback,
-            danger
-        )
-    end
+    searchBox:GetPropertyChangedSignal("Text"):Connect(renderTools)
 
-    makeItemActionButton("GIVE SELECTED ITEM", "🎁", 413, function()
-        if not selectedTool then
-            warn("Сначала выбери предмет")
-            return
+    makeButton(
+        itemsPage,
+        "GIVE SELECTED ITEM",
+        UDim2.new(),
+        UDim2.new(1, -5, 0, 40),
+        function()
+            if not selectedTool then
+                warn("Сначала выбери предмет")
+                return
+            end
+            giveTool(selectedTool)
         end
+    )
 
-        giveTool(selectedTool)
-    end)
+    makeButton(
+        itemsPage,
+        "REFRESH ITEM LIST",
+        UDim2.new(),
+        UDim2.new(1, -5, 0, 40),
+        scanTools
+    )
 
-    makeItemActionButton("REFRESH ITEM LIST", "↻", 461, scanTools)
+    makeButton(
+        itemsPage,
+        "GIVE SPELL BOOK",
+        UDim2.new(),
+        UDim2.new(1, -5, 0, 40),
+        function()
+            local recipient = target
 
-    makeItemActionButton("GIVE SPELL BOOK", "▤", 509, function()
-        local recipient = target
+            if not recipient or recipient.Parent ~= Players then
+                warn("TARGET не найден")
+                return
+            end
 
-        if not recipient or recipient.Parent ~= Players then
-            warn("TARGET не найден")
-            return
+            local success, asset = pcall(function()
+                return InsertService:LoadAsset(49491736)
+            end)
+
+            if not success or not asset then
+                warn("Не удалось загрузить предмет 49491736")
+                return
+            end
+
+            local item = asset:GetChildren()[1]
+
+            if item then
+                item.Parent = recipient:WaitForChild("Backpack")
+                print("Предмет выдан игроку: " .. recipient.Name)
+            end
+
+            asset:Destroy()
         end
-
-        local success, asset = pcall(function()
-            return InsertService:LoadAsset(49491736)
-        end)
-
-        if not success or not asset then
-            warn("Не удалось загрузить предмет 49491736")
-            return
-        end
-
-        local item = asset:GetChildren()[1]
-
-        if item then
-            item.Parent = recipient:WaitForChild("Backpack")
-            print("Предмет выдан игроку: " .. recipient.Name)
-        end
-
-        asset:Destroy()
-    end)
+    )
 
     -- SCREAMER
 
@@ -913,13 +862,6 @@ local function createMenu(player)
 
         activeScreamers[recipient] = true
 
-        local character = recipient.Character
-        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-
-        if humanoid then
-            humanoid.Health = 0
-        end
-
         local overlay = Instance.new("ScreenGui")
         overlay.Name = "AmaScreamerEffect"
         overlay.IgnoreGuiInset = true
@@ -929,207 +871,18 @@ local function createMenu(player)
 
         local bg = Instance.new("Frame")
         bg.Size = UDim2.fromScale(1, 1)
-        bg.BackgroundColor3 = Color3.fromRGB(3, 2, 8)
+        bg.BackgroundColor3 = Color3.fromRGB(12, 7, 22)
         bg.BorderSizePixel = 0
         bg.Parent = overlay
 
-        local head = Instance.new("Frame")
-        head.Size = UDim2.fromScale(0.43, 0.88)
-        head.Position = UDim2.fromScale(0.285, 0.06)
-        head.Rotation = -3
-        head.BackgroundColor3 = Color3.fromRGB(80, 68, 91)
-        head.BorderSizePixel = 0
-        head.Parent = bg
-        corner(head, 100)
-
-        gradient(
-            head,
-            Color3.fromRGB(105, 91, 119),
-            Color3.fromRGB(24, 18, 34),
-            90
-        )
-
-        local function facePart(parent, size, pos, color, rotation, radius)
-            local p = Instance.new("Frame")
-            p.Size = size
-            p.Position = pos
-            p.Rotation = rotation or 0
-            p.BackgroundColor3 = color
-            p.BorderSizePixel = 0
-            p.Parent = parent
-            corner(p, radius or 10)
-            return p
-        end
-
-        facePart(
-            head,
-            UDim2.fromScale(0.72, 0.13),
-            UDim2.fromScale(0.14, 0.08),
-            Color3.fromRGB(39, 29, 49),
-            -4,
-            40
-        )
-
-        facePart(
-            head,
-            UDim2.fromScale(0.27, 0.23),
-            UDim2.fromScale(0.02, 0.43),
-            Color3.fromRGB(42, 30, 53),
-            12,
-            35
-        )
-
-        facePart(
-            head,
-            UDim2.fromScale(0.27, 0.23),
-            UDim2.fromScale(0.71, 0.43),
-            Color3.fromRGB(35, 25, 48),
-            -12,
-            35
-        )
-
-        local socket1 = facePart(
-            head,
-            UDim2.fromScale(0.37, 0.19),
-            UDim2.fromScale(0.07, 0.24),
-            Color3.fromRGB(12, 7, 19),
-            -10,
-            45
-        )
-
-        local socket2 = facePart(
-            head,
-            UDim2.fromScale(0.37, 0.19),
-            UDim2.fromScale(0.56, 0.24),
-            Color3.fromRGB(9, 5, 16),
-            10,
-            45
-        )
-
-        facePart(
-            socket1,
-            UDim2.fromScale(0.84, 0.68),
-            UDim2.fromScale(0.08, 0.16),
-            Color3.fromRGB(3, 2, 8),
-            0,
-            40
-        )
-
-        facePart(
-            socket2,
-            UDim2.fromScale(0.84, 0.68),
-            UDim2.fromScale(0.08, 0.16),
-            Color3.fromRGB(3, 2, 8),
-            0,
-            40
-        )
-
-        facePart(
-            socket1,
-            UDim2.fromScale(0.09, 0.17),
-            UDim2.fromScale(0.47, 0.39),
-            WHITE,
-            0,
-            100
-        )
-
-        facePart(
-            socket2,
-            UDim2.fromScale(0.09, 0.17),
-            UDim2.fromScale(0.43, 0.39),
-            WHITE,
-            0,
-            100
-        )
-
-        facePart(
-            head,
-            UDim2.fromScale(0.16, 0.27),
-            UDim2.fromScale(0.42, 0.39),
-            Color3.fromRGB(35, 25, 45),
-            3,
-            20
-        )
-
-        facePart(
-            head,
-            UDim2.fromScale(0.23, 0.08),
-            UDim2.fromScale(0.37, 0.59),
-            Color3.fromRGB(19, 12, 27),
-            0,
-            20
-        )
-
-        local mouthShadow = facePart(
-            head,
-            UDim2.fromScale(0.76, 0.25),
-            UDim2.fromScale(0.12, 0.66),
-            Color3.fromRGB(25, 5, 17),
-            2,
-            35
-        )
-
-        local mouth = facePart(
-            mouthShadow,
-            UDim2.fromScale(0.91, 0.76),
-            UDim2.fromScale(0.045, 0.12),
-            Color3.fromRGB(3, 1, 6),
-            0,
-            35
-        )
-
-        facePart(
-            mouth,
-            UDim2.fromScale(0.84, 0.55),
-            UDim2.fromScale(0.08, 0.35),
-            Color3.fromRGB(24, 3, 14),
-            0,
-            30
-        )
-
-        for i = 1, 11 do
-            local tooth = Instance.new("Frame")
-            tooth.Size = UDim2.fromScale(0.065, 0.32)
-            tooth.Position = UDim2.fromScale(
-                0.015 + (i - 1) * 0.092,
-                0.02
-            )
-            tooth.Rotation = (i % 2 == 0) and 7 or -6
-            tooth.BackgroundColor3 = Color3.fromRGB(225, 220, 230)
-            tooth.BorderSizePixel = 0
-            tooth.Parent = mouth
-            corner(tooth, 5)
-        end
-
-        for i = 1, 9 do
-            local tooth = Instance.new("Frame")
-            tooth.Size = UDim2.fromScale(0.07, 0.25)
-            tooth.Position = UDim2.fromScale(
-                0.07 + (i - 1) * 0.105,
-                0.73
-            )
-            tooth.Rotation = (i % 2 == 0) and -5 or 5
-            tooth.BackgroundColor3 = Color3.fromRGB(190, 182, 199)
-            tooth.BorderSizePixel = 0
-            tooth.Parent = mouth
-            corner(tooth, 4)
-        end
-
-        for i = 1, 10 do
-            local mark = Instance.new("Frame")
-            mark.Size = UDim2.fromScale(
-                0.018,
-                0.07 + (i % 3) * 0.025
-            )
-            mark.Position = UDim2.fromScale(
-                0.06 + (i * 0.091) % 0.86,
-                0.08 + (i * 0.13) % 0.77
-            )
-            mark.Rotation = i * 19
-            mark.BackgroundColor3 = Color3.fromRGB(24, 15, 34)
-            mark.BorderSizePixel = 0
-            mark.Parent = head
-        end
+        local face = Instance.new("TextLabel")
+        face.Size = UDim2.fromScale(1, 1)
+        face.BackgroundTransparency = 1
+        face.Text = "☠"
+        face.TextColor3 = WHITE
+        face.TextSize = 250
+        face.Font = Enum.Font.GothamBlack
+        face.Parent = bg
 
         local sound = Instance.new("Sound")
         sound.Name = "AmaScreamerSound"
@@ -1163,15 +916,40 @@ local function createMenu(player)
         print("SCREAMER запущен для " .. recipient.Name)
     end
 
-    makeItemActionButton("SCREAMER", "☠", 557, triggerScreamer, true)
+    makeButton(
+        itemsPage,
+        "SCREAMER",
+        UDim2.new(),
+        UDim2.new(1, -5, 0, 40),
+        triggerScreamer,
+        C.red
+    )
+
+    -- Обновление информации
+
+    Players.PlayerRemoving:Connect(function(leaving)
+        if leaving == target then
+            target = player
+            targetButton.Text = "♟  TARGET: " .. target.Name .. "  ▼"
+        end
+    end)
+
+    task.spawn(function()
+        while gui.Parent do
+            updatePlayerInfo()
+            updateServerInfo()
+            task.wait(1)
+        end
+    end)
 
     scanTools()
+    showPage("MAIN")
 
     toggle.MouseButton1Click:Connect(function()
         setMenuVisible(not menuOpen)
     end)
 
-    print("AMA649236 MENU LOADED FOR " .. player.Name)
+    print("AMA MENU LOADED FOR " .. player.Name)
 end
 
 local executor = Players:FindFirstChild(EXECUTOR_NAME)
