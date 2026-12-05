@@ -30,7 +30,7 @@ local C = {
     lightBlue = Color3.fromRGB(6, 36, 105),
 
     button1 = Color3.fromRGB(6, 36, 105),
-    button2 = Color3.fromRGB(92, 48, 190),
+    button2 = Color3.fromRGB(6, 36, 105),
     red = Color3.fromRGB(190, 35, 65)
 }
 
