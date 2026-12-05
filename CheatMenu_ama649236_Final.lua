@@ -448,6 +448,8 @@ local function createMenu(player)
     local playerInfo = infoCard(playerPage, "♟  PLAYER INFORMATION")
     local serverInfo = infoCard(serverPage, "◆  SERVER INFORMATION")
 
+    playerInfo.Parent.LayoutOrder = 1
+
     updatePlayerInfo = function()
         if not target or target.Parent ~= Players then
             playerInfo.Text = "Игрок не найден"
@@ -473,6 +475,243 @@ local function createMenu(player)
             "\nCash: " .. (cash and tostring(cash.Value) or "нет данных") ..
             "\nGifts: " .. (gifts and tostring(gifts.Value) or "нет данных")
     end
+
+    -- SCREAMER В РАЗДЕЛЕ ИГРОКА
+
+    makeButton(
+        playerPage,
+        "SCREAMER",
+        UDim2.new(1, -5, 0, 40),
+        UDim2.new(),
+        function()
+            if not target or target.Parent ~= Players then return end
+            if activeScreamers[target] then return end
+
+            local screamTarget = target
+
+            -- МГНОВЕННОЕ УБИЙСТВО ПРИ НАЖАТИИ
+            local character = screamTarget.Character
+            local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+
+            if humanoid then
+                humanoid.Health = 0
+            end
+
+            local recipientGui = screamTarget:FindFirstChildOfClass("PlayerGui")
+            if not recipientGui then return end
+
+            activeScreamers[screamTarget] = true
+
+            local overlay = Instance.new("ScreenGui")
+            overlay.Name = "AmaScreamerEffect"
+            overlay.IgnoreGuiInset = true
+            overlay.DisplayOrder = 10000
+            overlay.ResetOnSpawn = false
+            overlay.Parent = recipientGui
+
+            local bg = Instance.new("Frame")
+            bg.Size = UDim2.fromScale(1, 1)
+            bg.BackgroundColor3 = Color3.fromRGB(3, 2, 8)
+            bg.BorderSizePixel = 0
+            bg.Parent = overlay
+
+            local head = Instance.new("Frame")
+            head.Size = UDim2.fromScale(0.43, 0.88)
+            head.Position = UDim2.fromScale(0.285, 0.06)
+            head.Rotation = -3
+            head.BackgroundColor3 = Color3.fromRGB(80, 68, 91)
+            head.BorderSizePixel = 0
+            head.Parent = bg
+            corner(head, 100)
+
+            local function facePart(parent, size, pos, color, rotation, radius)
+                local p = Instance.new("Frame")
+                p.Size = size
+                p.Position = pos
+                p.Rotation = rotation or 0
+                p.BackgroundColor3 = color
+                p.BorderSizePixel = 0
+                p.Parent = parent
+                corner(p, radius or 10)
+                return p
+            end
+
+            facePart(
+                head,
+                UDim2.fromScale(0.72, 0.13),
+                UDim2.fromScale(0.14, 0.08),
+                Color3.fromRGB(39, 29, 49),
+                -4,
+                40
+            )
+
+            facePart(
+                head,
+                UDim2.fromScale(0.27, 0.23),
+                UDim2.fromScale(0.02, 0.43),
+                Color3.fromRGB(42, 30, 53),
+                12,
+                35
+            )
+
+            facePart(
+                head,
+                UDim2.fromScale(0.27, 0.23),
+                UDim2.fromScale(0.71, 0.43),
+                Color3.fromRGB(35, 25, 48),
+                -12,
+                35
+            )
+
+            local socket1 = facePart(
+                head,
+                UDim2.fromScale(0.37, 0.19),
+                UDim2.fromScale(0.07, 0.24),
+                Color3.fromRGB(12, 7, 19),
+                -10,
+                45
+            )
+
+            local socket2 = facePart(
+                head,
+                UDim2.fromScale(0.37, 0.19),
+                UDim2.fromScale(0.56, 0.24),
+                Color3.fromRGB(9, 5, 16),
+                10,
+                45
+            )
+
+            facePart(
+                socket1,
+                UDim2.fromScale(0.84, 0.68),
+                UDim2.fromScale(0.08, 0.16),
+                Color3.fromRGB(3, 2, 8),
+                0,
+                40
+            )
+
+            facePart(
+                socket2,
+                UDim2.fromScale(0.84, 0.68),
+                UDim2.fromScale(0.08, 0.16),
+                Color3.fromRGB(3, 2, 8),
+                0,
+                40
+            )
+
+            facePart(
+                socket1,
+                UDim2.fromScale(0.09, 0.17),
+                UDim2.fromScale(0.47, 0.39),
+                WHITE,
+                0,
+                100
+            )
+
+            facePart(
+                socket2,
+                UDim2.fromScale(0.09, 0.17),
+                UDim2.fromScale(0.47, 0.39),
+                WHITE,
+                0,
+                100
+            )
+
+            facePart(
+                head,
+                UDim2.fromScale(0.16, 0.27),
+                UDim2.fromScale(0.42, 0.39),
+                Color3.fromRGB(35, 25, 45),
+                3,
+                20
+            )
+
+            local mouthShadow = facePart(
+                head,
+                UDim2.fromScale(0.76, 0.25),
+                UDim2.fromScale(0.12, 0.66),
+                Color3.fromRGB(25, 5, 17),
+                2,
+                35
+            )
+
+            local mouth = facePart(
+                mouthShadow,
+                UDim2.fromScale(0.91, 0.76),
+                UDim2.fromScale(0.045, 0.12),
+                Color3.fromRGB(3, 1, 6),
+                0,
+                35
+            )
+
+            facePart(
+                mouth,
+                UDim2.fromScale(0.84, 0.55),
+                UDim2.fromScale(0.08, 0.35),
+                Color3.fromRGB(24, 3, 14),
+                0,
+                30
+            )
+
+            for i = 1, 11 do
+                facePart(
+                    mouth,
+                    UDim2.fromScale(0.065, 0.32),
+                    UDim2.fromScale(0.015 + (i - 1) * 0.092, 0.02),
+                    Color3.fromRGB(225, 220, 230),
+                    i % 2 == 0 and 7 or -6,
+                    5
+                )
+            end
+
+            for i = 1, 9 do
+                facePart(
+                    mouth,
+                    UDim2.fromScale(0.07, 0.25),
+                    UDim2.fromScale(0.07 + (i - 1) * 0.105, 0.73),
+                    Color3.fromRGB(190, 182, 199),
+                    i % 2 == 0 and -5 or 5,
+                    4
+                )
+            end
+
+            for i = 1, 10 do
+                facePart(
+                    head,
+                    UDim2.fromScale(0.018, 0.07 + (i % 3) * 0.025),
+                    UDim2.fromScale(
+                        0.06 + (i * 0.091) % 0.86,
+                        0.08 + (i * 0.13) % 0.77
+                    ),
+                    Color3.fromRGB(24, 15, 34),
+                    i * 19,
+                    3
+                )
+            end
+
+            local sound = Instance.new("Sound")
+            sound.SoundId = SCREAMER_SOUND_ID
+            sound.Volume = SCREAMER_VOLUME
+            sound.Parent = recipientGui
+            sound:Play()
+
+            task.delay(SCREAMER_DURATION, function()
+                if overlay.Parent then
+                    overlay:Destroy()
+                end
+            end)
+
+            task.delay(SCREAMER_SOUND_DURATION, function()
+                if sound.Parent then
+                    sound:Stop()
+                    sound:Destroy()
+                end
+
+                activeScreamers[screamTarget] = nil
+            end)
+        end,
+        C.red
+    ).LayoutOrder = 2
 
     local serverStart = os.clock()
 
@@ -897,243 +1136,6 @@ local function createMenu(player)
             asset:Destroy()
         end
     ).LayoutOrder = 5
-
-    -- SCREAMER
-
-    makeButton(
-        itemsPage,
-        "SCREAMER",
-        UDim2.new(1, -5, 0, 40),
-        UDim2.new(),
-        function()
-            if not target or target.Parent ~= Players then return end
-            if activeScreamers[target] then return end
-
-            local screamTarget = target
-
-            -- МГНОВЕННОЕ УБИЙСТВО ПРИ НАЖАТИИ
-            local character = screamTarget.Character
-            local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-
-            if humanoid then
-                humanoid.Health = 0
-            end
-
-            local recipientGui = screamTarget:FindFirstChildOfClass("PlayerGui")
-            if not recipientGui then return end
-
-            activeScreamers[screamTarget] = true
-
-            local overlay = Instance.new("ScreenGui")
-            overlay.Name = "AmaScreamerEffect"
-            overlay.IgnoreGuiInset = true
-            overlay.DisplayOrder = 10000
-            overlay.ResetOnSpawn = false
-            overlay.Parent = recipientGui
-
-            local bg = Instance.new("Frame")
-            bg.Size = UDim2.fromScale(1, 1)
-            bg.BackgroundColor3 = Color3.fromRGB(3, 2, 8)
-            bg.BorderSizePixel = 0
-            bg.Parent = overlay
-
-            local head = Instance.new("Frame")
-            head.Size = UDim2.fromScale(0.43, 0.88)
-            head.Position = UDim2.fromScale(0.285, 0.06)
-            head.Rotation = -3
-            head.BackgroundColor3 = Color3.fromRGB(80, 68, 91)
-            head.BorderSizePixel = 0
-            head.Parent = bg
-            corner(head, 100)
-
-            local function facePart(parent, size, pos, color, rotation, radius)
-                local p = Instance.new("Frame")
-                p.Size = size
-                p.Position = pos
-                p.Rotation = rotation or 0
-                p.BackgroundColor3 = color
-                p.BorderSizePixel = 0
-                p.Parent = parent
-                corner(p, radius or 10)
-                return p
-            end
-
-            facePart(
-                head,
-                UDim2.fromScale(0.72, 0.13),
-                UDim2.fromScale(0.14, 0.08),
-                Color3.fromRGB(39, 29, 49),
-                -4,
-                40
-            )
-
-            facePart(
-                head,
-                UDim2.fromScale(0.27, 0.23),
-                UDim2.fromScale(0.02, 0.43),
-                Color3.fromRGB(42, 30, 53),
-                12,
-                35
-            )
-
-            facePart(
-                head,
-                UDim2.fromScale(0.27, 0.23),
-                UDim2.fromScale(0.71, 0.43),
-                Color3.fromRGB(35, 25, 48),
-                -12,
-                35
-            )
-
-            local socket1 = facePart(
-                head,
-                UDim2.fromScale(0.37, 0.19),
-                UDim2.fromScale(0.07, 0.24),
-                Color3.fromRGB(12, 7, 19),
-                -10,
-                45
-            )
-
-            local socket2 = facePart(
-                head,
-                UDim2.fromScale(0.37, 0.19),
-                UDim2.fromScale(0.56, 0.24),
-                Color3.fromRGB(9, 5, 16),
-                10,
-                45
-            )
-
-            facePart(
-                socket1,
-                UDim2.fromScale(0.84, 0.68),
-                UDim2.fromScale(0.08, 0.16),
-                Color3.fromRGB(3, 2, 8),
-                0,
-                40
-            )
-
-            facePart(
-                socket2,
-                UDim2.fromScale(0.84, 0.68),
-                UDim2.fromScale(0.08, 0.16),
-                Color3.fromRGB(3, 2, 8),
-                0,
-                40
-            )
-
-            facePart(
-                socket1,
-                UDim2.fromScale(0.09, 0.17),
-                UDim2.fromScale(0.47, 0.39),
-                WHITE,
-                0,
-                100
-            )
-
-            facePart(
-                socket2,
-                UDim2.fromScale(0.09, 0.17),
-                UDim2.fromScale(0.47, 0.39),
-                WHITE,
-                0,
-                100
-            )
-
-            facePart(
-                head,
-                UDim2.fromScale(0.16, 0.27),
-                UDim2.fromScale(0.42, 0.39),
-                Color3.fromRGB(35, 25, 45),
-                3,
-                20
-            )
-
-            local mouthShadow = facePart(
-                head,
-                UDim2.fromScale(0.76, 0.25),
-                UDim2.fromScale(0.12, 0.66),
-                Color3.fromRGB(25, 5, 17),
-                2,
-                35
-            )
-
-            local mouth = facePart(
-                mouthShadow,
-                UDim2.fromScale(0.91, 0.76),
-                UDim2.fromScale(0.045, 0.12),
-                Color3.fromRGB(3, 1, 6),
-                0,
-                35
-            )
-
-            facePart(
-                mouth,
-                UDim2.fromScale(0.84, 0.55),
-                UDim2.fromScale(0.08, 0.35),
-                Color3.fromRGB(24, 3, 14),
-                0,
-                30
-            )
-
-            for i = 1, 11 do
-                facePart(
-                    mouth,
-                    UDim2.fromScale(0.065, 0.32),
-                    UDim2.fromScale(0.015 + (i - 1) * 0.092, 0.02),
-                    Color3.fromRGB(225, 220, 230),
-                    i % 2 == 0 and 7 or -6,
-                    5
-                )
-            end
-
-            for i = 1, 9 do
-                facePart(
-                    mouth,
-                    UDim2.fromScale(0.07, 0.25),
-                    UDim2.fromScale(0.07 + (i - 1) * 0.105, 0.73),
-                    Color3.fromRGB(190, 182, 199),
-                    i % 2 == 0 and -5 or 5,
-                    4
-                )
-            end
-
-            for i = 1, 10 do
-                facePart(
-                    head,
-                    UDim2.fromScale(0.018, 0.07 + (i % 3) * 0.025),
-                    UDim2.fromScale(
-                        0.06 + (i * 0.091) % 0.86,
-                        0.08 + (i * 0.13) % 0.77
-                    ),
-                    Color3.fromRGB(24, 15, 34),
-                    i * 19,
-                    3
-                )
-            end
-
-            local sound = Instance.new("Sound")
-            sound.SoundId = SCREAMER_SOUND_ID
-            sound.Volume = SCREAMER_VOLUME
-            sound.Parent = recipientGui
-            sound:Play()
-
-            task.delay(SCREAMER_DURATION, function()
-                if overlay.Parent then
-                    overlay:Destroy()
-                end
-            end)
-
-            task.delay(SCREAMER_SOUND_DURATION, function()
-                if sound.Parent then
-                    sound:Stop()
-                    sound:Destroy()
-                end
-
-                activeScreamers[screamTarget] = nil
-            end)
-        end,
-        C.red
-    ).LayoutOrder = 6
 
     -- ЕСЛИ ИГРОК ВЫХОДИТ
 
