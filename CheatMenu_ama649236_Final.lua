@@ -25,11 +25,11 @@ local C = {
     card2 = Color3.fromRGB(48, 59, 96),
 
     blue = Color3.fromRGB(84, 143, 224),
-    purple = Color3.fromRGB(149, 96, 206),
-    pink = Color3.fromRGB(192, 90, 157),
+    purple = Color3.fromRGB(175, 75, 255),
+    pink = Color3.fromRGB(212, 91, 190),
 
     button1 = Color3.fromRGB(67, 91, 157),
-    button2 = Color3.fromRGB(105, 75, 163),
+    button2 = Color3.fromRGB(105, 55, 175),
     red = Color3.fromRGB(151, 59, 91)
 }
 
