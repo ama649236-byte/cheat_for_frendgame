@@ -19,7 +19,7 @@ local WHITE = Color3.fromRGB(245, 244, 255)
 
 local C = {
     background = Color3.fromRGB(8, 13, 32),
-    panel1 = Color3.fromRGB(15, 29, 65),
+    panel1 = Color3.fromRGB(10, 20, 55),
     panel2 = Color3.fromRGB(91, 35, 185),
 
     card1 = Color3.fromRGB(25, 35, 70),
@@ -77,30 +77,28 @@ local function createMenu(player)
 
     -- ГРАДИЕНТЫ ТОЛЬКО ДЛЯ ФОНА МЕНЮ И ЛЕВОЙ ПАНЕЛИ
 
-    local function addGradient(obj, first, second, rotation)
+    local function addGradient(obj)
         local oldGradient = obj:FindFirstChildOfClass("UIGradient")
         if oldGradient then
             oldGradient:Destroy()
         end
 
         local gradient = Instance.new("UIGradient")
+
         gradient.Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0, first or C.panel1),
-            ColorSequenceKeypoint.new(1, second or C.purple)
+            ColorSequenceKeypoint.new(0, C.panel1),
+            ColorSequenceKeypoint.new(0.48, C.blue),
+            ColorSequenceKeypoint.new(1, C.purple)
         })
-        gradient.Rotation = rotation or 0
+
+        gradient.Rotation = 90
         gradient.Parent = obj
 
         return gradient
     end
 
-    local function surfaceGradient(obj, first, second, rotation)
-        return addGradient(
-            obj,
-            first or C.panel1,
-            second or C.purple,
-            rotation or 25
-        )
+    local function surfaceGradient(obj)
+        return addGradient(obj)
     end
 
     local function label(parent, text, size, pos, fontSize, alignment)
@@ -200,7 +198,7 @@ local function createMenu(player)
 
     corner(panel, 18)
     stroke(panel, C.purple, 2)
-    surfaceGradient(panel, C.panel1, C.purple, 25)
+    surfaceGradient(panel)
 
     local panelScale = Instance.new("UIScale")
     panelScale.Parent = panel
@@ -242,7 +240,7 @@ local function createMenu(player)
 
     corner(sidebar, 13)
     stroke(sidebar, C.purple, 1.8)
-    surfaceGradient(sidebar, C.panel1, C.purple, 25)
+    surfaceGradient(sidebar)
 
     label(
         sidebar,
