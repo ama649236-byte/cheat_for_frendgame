@@ -112,7 +112,7 @@ local function createMenu(player)
         l.Font = Enum.Font.GothamBold
         l.TextWrapped = true
         l.TextXAlignment = alignment or Enum.TextXAlignment.Left
-        l.TextStrokeTransparency = 1
+        l.TextStrokeTransparency = 0
         l.Parent = parent
         return l
     end
