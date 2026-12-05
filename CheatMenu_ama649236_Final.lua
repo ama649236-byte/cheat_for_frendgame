@@ -159,7 +159,7 @@ local function createMenu(player)
         b.Parent = parent
 
         corner(b, 9)
-        stroke(b, C.purple, 1.3)
+        
 
         hover(b)
         b.MouseButton1Click:Connect(callback)
@@ -351,6 +351,7 @@ local function createMenu(player)
         b.Parent = sidebar
 
         corner(b, 9)
+	stroke(b, C.purple, 1.5)
 
         local scale = Instance.new("UIScale")
         scale.Parent = b
@@ -513,7 +514,6 @@ local function createMenu(player)
     display.Parent = mainPage
 
     corner(display, 8)
-    stroke(display, C.purple, 1.4)
 
     local statLabel = label(
         mainPage,
@@ -619,9 +619,7 @@ local function createMenu(player)
                     end
 
                 else
-                    if #enteredDigits < 12 then
-                        enteredDigits ..= key
-                    end
+                    enteredDigits ..= key
                 end
 
                 updateDisplay()
