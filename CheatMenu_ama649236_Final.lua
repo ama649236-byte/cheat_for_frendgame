@@ -1,6 +1,7 @@
 local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
 local InsertService = game:GetService("InsertService")
+local TweenService = game:GetService("TweenService")
 
 local ADMINS = {"ama649236", "DRVDEVSky"}
 local EXECUTOR_NAME = ...
@@ -48,6 +49,69 @@ local function createMenu(player)
     gui.Name = "CheatMenuByAma649236"
     gui.ResetOnSpawn = false
     gui.Parent = playerGui
+
+    -- АНИМАЦИИ
+
+    local function tweenObject(object, duration, properties, style, direction)
+        local info = TweenInfo.new(
+            duration or 0.18,
+            style or Enum.EasingStyle.Quad,
+            direction or Enum.EasingDirection.Out
+        )
+
+        local tween = TweenService:Create(object, info, properties)
+        tween:Play()
+
+        return tween
+    end
+
+    local function addHoverAnimation(button)
+        local scale = Instance.new("UIScale")
+        scale.Scale = 1
+        scale.Parent = button
+
+        local stroke = button:FindFirstChildOfClass("UIStroke")
+
+        button.MouseEnter:Connect(function()
+            tweenObject(scale, 0.12, {
+                Scale = 1.035
+            })
+
+            if stroke then
+                tweenObject(stroke, 0.12, {
+                    Thickness = 2.5,
+                    Transparency = 0
+                })
+            end
+        end)
+
+        button.MouseLeave:Connect(function()
+            tweenObject(scale, 0.15, {
+                Scale = 1
+            })
+
+            if stroke then
+                tweenObject(stroke, 0.15, {
+                    Thickness = 1.5,
+                    Transparency = 0.05
+                })
+            end
+        end)
+
+        button.MouseButton1Down:Connect(function()
+            tweenObject(scale, 0.07, {
+                Scale = 0.96
+            })
+        end)
+
+        button.MouseButton1Up:Connect(function()
+            tweenObject(scale, 0.1, {
+                Scale = 1.035
+            })
+        end)
+
+        return scale
+    end
 
     local function forceWhiteText(obj)
         if obj:IsA("TextLabel")
@@ -115,12 +179,13 @@ local function createMenu(player)
         b.BackgroundColor3 = C.button1
         b.BorderSizePixel = 0
         b.Text = ""
-        b.AutoButtonColor = true
+        b.AutoButtonColor = false
         b.Parent = parent
         corner(b, 10)
 
         gradient(b, C.button1, C.button2, 0)
         outline(b, danger and C.purple or C.blue, 1.6)
+        addHoverAnimation(b)
 
         makeLabel(
             b,
@@ -155,10 +220,12 @@ local function createMenu(player)
     toggle.TextSize = 29
     toggle.TextStrokeTransparency = 1
     toggle.Font = Enum.Font.GothamBold
+    toggle.AutoButtonColor = false
     toggle.Parent = gui
     corner(toggle, 26)
     gradient(toggle, C.purple, C.blue, 45)
     outline(toggle, C.blue, 2)
+    addHoverAnimation(toggle)
 
     local panel = Instance.new("Frame")
     panel.Size = UDim2.fromOffset(430, 620)
@@ -172,6 +239,10 @@ local function createMenu(player)
     gradient(panel, C.panel1, C.panel2, 35)
     outline(panel, C.purple, 2)
 
+    local panelScale = Instance.new("UIScale")
+    panelScale.Scale = 1
+    panelScale.Parent = panel
+
     local extraPanel = Instance.new("Frame")
     extraPanel.Name = "ItemsWindow"
     extraPanel.Size = UDim2.fromOffset(430, 620)
@@ -184,6 +255,62 @@ local function createMenu(player)
     corner(extraPanel, 19)
     gradient(extraPanel, C.panel1, C.panel2, 35)
     outline(extraPanel, C.blue, 2)
+
+    local extraPanelScale = Instance.new("UIScale")
+    extraPanelScale.Scale = 1
+    extraPanelScale.Parent = extraPanel
+
+    local menuOpen = false
+    local animationToken = 0
+
+    local function setMenuVisible(visible)
+        animationToken += 1
+        local currentToken = animationToken
+
+        menuOpen = visible
+
+        if visible then
+            panel.Visible = true
+            extraPanel.Visible = true
+
+            panelScale.Scale = 0.88
+            extraPanelScale.Scale = 0.88
+
+            tweenObject(panelScale, 0.22, {
+                Scale = 1
+            }, Enum.EasingStyle.Back)
+
+            tweenObject(extraPanelScale, 0.25, {
+                Scale = 1
+            }, Enum.EasingStyle.Back)
+
+            tweenObject(toggle, 0.15, {
+                Rotation = 90
+            })
+        else
+            tweenObject(panelScale, 0.16, {
+                Scale = 0.88
+            }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+
+            tweenObject(extraPanelScale, 0.16, {
+                Scale = 0.88
+            }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+
+            tweenObject(toggle, 0.15, {
+                Rotation = 0
+            })
+
+            task.delay(0.18, function()
+                if animationToken == currentToken and not menuOpen then
+                    panel.Visible = false
+                    extraPanel.Visible = false
+
+                    panelScale.Scale = 1
+                    extraPanelScale.Scale = 1
+                end
+            end)
+        end
+    end
 
     local function header(parent, title, subtitle, icon)
         makeLabel(
@@ -255,10 +382,12 @@ local function createMenu(player)
     choose.Font = Enum.Font.GothamBold
     choose.Text = "♟   TARGET: " .. target.Name .. "   ▼"
     choose.LayoutOrder = 1
+    choose.AutoButtonColor = false
     choose.Parent = scroll
     corner(choose, 10)
     gradient(choose, C.button1, C.button2, 0)
     outline(choose, C.blue, 1.5)
+    addHoverAnimation(choose)
 
     choose.MouseButton1Click:Connect(function()
         local list = Players:GetPlayers()
@@ -380,10 +509,13 @@ local function createMenu(player)
         b.TextStrokeTransparency = 1
         b.Font = Enum.Font.GothamBold
         b.Text = text
+        b.AutoButtonColor = false
         b.Parent = balanceCard
         corner(b, 8)
         gradient(b, C.button1, C.button2, 0)
         outline(b, C.blue, 1.2)
+        addHoverAnimation(b)
+
         b.MouseButton1Click:Connect(callback)
         return b
     end
@@ -618,10 +750,12 @@ local function createMenu(player)
                     button.Font = Enum.Font.GothamBold
                     button.TextXAlignment = Enum.TextXAlignment.Left
                     button.LayoutOrder = order
+                    button.AutoButtonColor = false
                     button.Parent = itemList
                     corner(button, 7)
                     gradient(button, C.button1, C.button2, 0)
                     outline(button, C.blue, 1)
+                    addHoverAnimation(button)
 
                     button.MouseButton1Click:Connect(function()
                         selectedTool = capturedTool
@@ -1034,9 +1168,7 @@ local function createMenu(player)
     scanTools()
 
     toggle.MouseButton1Click:Connect(function()
-        local visible = not panel.Visible
-        panel.Visible = visible
-        extraPanel.Visible = visible
+        setMenuVisible(not menuOpen)
     end)
 
     print("AMA649236 MENU LOADED FOR " .. player.Name)
